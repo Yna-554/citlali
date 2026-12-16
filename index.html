@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D1116" id="themeColor">
+<title>角色名 · 角色展示页模板</title>
+<meta name="description" id="metaDesc" content="单角色展示页模板：封面大图、官方故事翻页卡、台词翻页卡与图册。">
+<style>
+/* =====================================================================
+   角色展示页 · 茜特菈莉（白星黑曜）
+   ---------------------------------------------------------------------
+   版式沿用 v4 模板；图册改为整页翻动的全屏画廊
+   改配色：:root 变量　改内容：<script> 开头「角色配置」一段
+   ===================================================================== */
+:root{
+  /* 1. 底色（纳塔夜空：深紫黑） */
+  --bg:#0F0B20; --bg-2:#16102E; --bg-3:#241A47;
+  /* 2. 角色主色：霓紫 + 洋红粉（迷烟与恶曜） */
+  --accent:#8A4BE8; --accent-2:#DE5BBE;
+  /* 3. 纸卷（故事卡底色：藕荷白） */
+  --paper:#F7F2FB; --paper-2:#E5DAF4;
+  /* 4. 点缀色（星魔的青色幽光） */
+  --gold:#8CE3E3;
+  /* 5. 文字 */
+  --text:#F5F0FA; --muted:#A69FCC;
+  /* 6. 描边（自动由 gold 派生） */
+  --line:color-mix(in srgb,var(--gold) 24%,transparent);
+  --line-soft:color-mix(in srgb,var(--gold) 13%,transparent);
+  /* 纸卷上的墨色 */
+  --ink:#221A3E; --ink-soft:#3C3463; --ink-mute:#766EA0;
+  --paper-accent:color-mix(in srgb,var(--accent) 88%,#150E2E);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --kai:"STKaiti","KaiTi","Kaiti SC","KaiTi_GB2312",var(--serif);
+  --ease:cubic-bezier(.22,.7,.2,1);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--serif);line-height:1.8;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+body.no-tab{padding-bottom:0}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3,p,figure,blockquote{margin:0}
+
+/* ---------- 封面 ---------- */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;background:var(--bg-2)}
+.hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.hero--blank{background:
+  radial-gradient(90% 70% at 80% 16%,color-mix(in srgb,var(--accent) 46%,transparent),transparent 62%),
+  radial-gradient(72% 62% at 8% 86%,color-mix(in srgb,var(--accent-2) 20%,transparent),transparent 66%),
+  linear-gradient(158deg,var(--bg-2),var(--bg) 52%,var(--bg-3))}
+.hero__deco{position:absolute;right:-14vw;top:46%;width:min(88vw,700px);aspect-ratio:1;transform:translateY(-56%);border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--gold) 24%,transparent);display:none;pointer-events:none}
+.hero__deco::before{content:"";position:absolute;inset:11%;border-radius:50%;border:1px solid color-mix(in srgb,var(--gold) 15%,transparent)}
+.hero__deco::after{content:"";position:absolute;inset:23%;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent-2) 34%,transparent);
+  background:radial-gradient(circle at 38% 34%,color-mix(in srgb,var(--accent-2) 30%,transparent),transparent 68%)}
+.hero--blank .hero__deco{display:block}
+.hero--blank .hero__scrim{background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 35%,transparent) 0%,transparent 30%,transparent 52%,color-mix(in srgb,var(--bg) 72%,transparent) 78%,var(--bg) 100%)}
+.hero__scrim{position:absolute;inset:0;background:
+  linear-gradient(to bottom,color-mix(in srgb,var(--bg) 55%,transparent) 0%,transparent 26%,color-mix(in srgb,var(--bg) 10%,transparent) 46%,color-mix(in srgb,var(--bg) 82%,transparent) 72%,var(--bg) 100%)}
+.hero__body{position:relative;width:100%;max-width:1080px;margin:0 auto;padding:96px 22px 40px}
+.hero__eyebrow{font-size:12px;letter-spacing:.34em;color:color-mix(in srgb,var(--text) 78%,transparent);margin-bottom:14px}
+.hero__title{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px 14px}
+.hero__name{font-family:var(--kai);font-weight:400;font-size:clamp(50px,15.5vw,150px);line-height:.98;letter-spacing:.05em;word-break:keep-all;
+  color:#FFF7EC;text-shadow:0 0 34px color-mix(in srgb,var(--accent-2) 55%,transparent),0 6px 26px rgba(0,0,0,.7)}
+.hero__alias{writing-mode:vertical-rl;letter-spacing:.32em;font-size:13px;color:var(--gold);
+  border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);padding:9px 6px 7px;margin-bottom:12px;background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.hero__en{margin-top:12px;font-size:13px;letter-spacing:.42em;color:color-mix(in srgb,var(--text) 72%,transparent)}
+.hero__quote{margin-top:18px;font-size:16px;color:var(--text);max-width:30em}
+.hero__cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-size:14px;letter-spacing:.12em;
+  border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);color:var(--gold);background:color-mix(in srgb,var(--bg) 50%,transparent);text-decoration:none;transition:all .25s var(--ease)}
+.btn--solid{background:linear-gradient(135deg,var(--accent-2),var(--accent));border-color:transparent;color:#FFF9F2}
+.btn:hover{transform:translateY(-1px);border-color:var(--gold)}
+.hero__scroll{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;color:color-mix(in srgb,var(--text) 55%,transparent);
+  display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
+.hero__scroll i{width:1px;height:26px;background:linear-gradient(to bottom,var(--gold),transparent);animation:drip 2.2s infinite}
+.hero__hint{position:absolute;left:22px;bottom:14px;z-index:2;font-size:10px;letter-spacing:.18em;color:color-mix(in srgb,var(--muted) 75%,transparent);display:none}
+.hero--blank .hero__hint{display:block}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* 飘落花瓣（CHAR.petals=false 可关闭） */
+.petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.petals i{position:absolute;top:-8%;width:9px;height:13px;border-radius:60% 40% 55% 45%;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent-2) 55%,#fff),var(--accent));opacity:.5;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate3d(0,-10vh,0) rotate(0)}100%{transform:translate3d(-60px,112vh,0) rotate(520deg)}}
+
+/* ---------- 通用分区 ---------- */
+.sec{max-width:1080px;margin:0 auto;padding:64px 18px 8px}
+.sec__head{text-align:center;margin-bottom:22px}
+.sec__kicker{font-size:11px;letter-spacing:.42em;color:var(--gold);opacity:.85}
+.sec__title{margin-top:8px;font-family:var(--kai);font-weight:400;font-size:clamp(30px,8vw,44px);letter-spacing:.14em;color:#FFF7EC}
+.sec__sub{margin-top:8px;font-size:13px;color:var(--muted);letter-spacing:.06em}
+.sec__rule{width:54px;height:1px;margin:16px auto 0;background:linear-gradient(to right,transparent,var(--gold),transparent)}
+
+/* ---------- 翻页卡片 ---------- */
+.deck{position:relative}
+.deck__viewport{overflow:hidden;border-radius:18px;transition:height .45s var(--ease)}
+.deck__track{display:flex;align-items:flex-start;transition:transform .6s var(--ease);will-change:transform}
+.deck__slide{flex:0 0 100%;min-width:100%;padding:0 1px}
+.deck__arrow{position:absolute;top:50%;z-index:3;width:46px;height:46px;margin-top:-23px;border-radius:50%;
+  border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 72%,transparent);color:var(--gold);font-size:22px;line-height:1;
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);transition:all .25s var(--ease)}
+.deck__arrow:hover{background:var(--accent);color:#fff;border-color:transparent}
+.deck__arrow--prev{left:-14px}
+.deck__arrow--next{right:-14px}
+.deck__nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px}
+.deck__btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);color:var(--gold);font-size:18px;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;transition:all .25s var(--ease)}
+.deck__btn:hover{background:var(--accent);color:#fff;border-color:transparent}
+.deck__count{min-width:78px;text-align:center;font-size:13px;letter-spacing:.14em;color:var(--muted);font-variant-numeric:tabular-nums}
+.deck__dots{display:flex;gap:7px;align-items:center}
+.deck__dots button{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--gold) 28%,transparent);transition:all .3s var(--ease)}
+.deck__dots button[aria-current="true"]{width:22px;border-radius:4px;background:var(--accent-2)}
+.deck__bar{flex:1;max-width:220px;height:2px;background:color-mix(in srgb,var(--gold) 20%,transparent);border-radius:2px;overflow:hidden}
+.deck__bar i{display:block;height:100%;background:var(--accent-2);transition:width .45s var(--ease)}
+
+/* 纸卷故事卡 */
+.pcard{position:relative;min-height:420px;max-height:min(66vh,600px);display:flex;flex-direction:column;
+  padding:24px 20px 16px;border-radius:16px;color:var(--ink);
+  background:
+    radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.55),transparent 60%),
+    linear-gradient(180deg,var(--paper),var(--paper-2));
+  box-shadow:0 26px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(110,90,170,.16),inset 0 -18px 40px rgba(120,110,170,.12)}
+.pcard::before{content:"";position:absolute;inset:8px;border:1px solid rgba(95,110,180,.26);border-radius:10px;pointer-events:none}
+.pcard.has-more::after{content:"";position:absolute;left:9px;right:9px;bottom:38px;height:38px;pointer-events:none;
+  background:linear-gradient(to top,var(--paper-2),transparent);border-radius:0 0 9px 9px;opacity:.96}
+.pcard__head{position:relative;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-right:58px}
+.pcard__no{font-family:var(--kai);font-size:15px;color:#FFF9F2;background:var(--accent);padding:3px 9px 2px;border-radius:4px;letter-spacing:.1em}
+.pcard__title{font-size:19px;font-weight:600;letter-spacing:.06em;color:var(--ink)}
+.pcard__meta{font-size:12px;color:var(--ink-mute);letter-spacing:.06em}
+.pcard__quote{margin-top:12px;padding-left:12px;border-left:3px solid var(--accent);
+  font-family:var(--kai);font-size:16px;line-height:1.7;color:var(--paper-accent)}
+.pcard__fig{margin-top:12px;border-radius:10px;overflow:hidden;flex:0 0 auto;max-height:150px}
+.pcard__fig img{width:100%;height:150px;object-fit:cover;object-position:50% 38%}
+.pcard__body{margin-top:12px;flex:1;overflow-y:auto;padding-right:6px;font-size:15.5px;line-height:1.95;color:var(--ink-soft);
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pcard__body p{margin:0 0 .9em;text-align:justify}
+.pcard__body p:last-child{margin-bottom:0}
+.pcard__body p.say{padding-left:12px;border-left:2px solid color-mix(in srgb,var(--accent) 55%,transparent);color:var(--paper-accent)}
+.pcard__body::-webkit-scrollbar{width:5px}
+.pcard__body::-webkit-scrollbar-thumb{background:rgba(95,105,170,.38);border-radius:3px}
+.pcard__foot{margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-mute);letter-spacing:.1em}
+.pcard__seal{position:absolute;top:18px;right:18px;width:44px;height:44px;border:2px solid var(--accent);border-radius:5px;
+  color:var(--accent);font-family:var(--kai);font-size:13px;line-height:1.2;display:grid;align-content:center;justify-items:center;text-align:center;
+  padding:2px;transform:rotate(4deg);opacity:.86;background:rgba(255,255,255,.25)}
+.pcard__seal span{display:block}
+
+/* 台词卡 */
+.vcard{position:relative;min-height:340px;display:flex;flex-direction:column;justify-content:space-between;
+  padding:24px 20px 20px;border-radius:16px;border:1px solid var(--line);
+  background:
+    radial-gradient(130% 100% at 100% 0%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 58%),
+    linear-gradient(165deg,var(--bg-3),var(--bg-2));
+  box-shadow:0 24px 56px rgba(0,0,0,.5)}
+.vcard__top{display:flex;align-items:center;gap:14px}
+.vcard__avatar-wrap{position:relative;width:58px;height:58px;flex:0 0 auto}
+.vcard__avatar{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;
+  border:2px solid color-mix(in srgb,var(--gold) 65%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent-2) 16%,transparent)}
+.vcard__avatar--img{object-fit:cover;object-position:50% 56%;background:var(--bg-2)}
+.vcard__avatar--ph{display:grid;place-items:center;background:linear-gradient(150deg,var(--bg-3),var(--accent));
+  color:var(--gold);font-family:var(--kai);font-size:25px;line-height:1;padding-bottom:2px}
+.vcard__cat{font-size:11px;letter-spacing:.24em;color:var(--gold);opacity:.9;min-height:1.2em}
+.vcard__title{margin-top:3px;font-size:17px;letter-spacing:.06em;color:#FFF7EC}
+.vcard__text{margin:20px 0;flex:1;display:flex;align-items:center;
+  font-family:var(--kai);font-size:clamp(20px,5.4vw,27px);line-height:1.75;color:#FFF8EE;letter-spacing:.03em}
+.vcard__text span{position:relative;display:block;width:100%}
+.vcard__text span::before{content:"「";color:var(--accent-2);margin-right:2px}
+.vcard__text span::after{content:"」";color:var(--accent-2);margin-left:2px}
+.vcard__foot{display:flex;align-items:center;gap:14px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.vbtn{width:48px;height:48px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#fff;transition:transform .25s var(--ease),box-shadow .25s}
+.vbtn:hover{transform:scale(1.06);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent-2) 18%,transparent)}
+.vbtn__ico{width:0;height:0;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff;margin-left:3px}
+.vbtn[data-state="playing"] .vbtn__ico{width:13px;height:14px;border:0;border-left:4px solid #fff;border-right:4px solid #fff;margin-left:0}
+.vbtn[disabled]{background:color-mix(in srgb,var(--gold) 16%,transparent);cursor:default;transform:none;box-shadow:none}
+.vbtn[disabled] .vbtn__ico{border-color:transparent transparent transparent color-mix(in srgb,var(--text) 40%,transparent)}
+.wave{flex:1;display:flex;align-items:center;gap:3px;height:26px;overflow:hidden}
+.wave i{flex:1;max-width:4px;height:22%;border-radius:2px;background:linear-gradient(to top,var(--accent-2),color-mix(in srgb,var(--accent-2) 40%,#fff));opacity:.42;transition:opacity .3s}
+.vcard.is-playing .wave i{opacity:.95;animation:eq .9s ease-in-out infinite alternate}
+@keyframes eq{0%{height:18%}100%{height:96%}}
+.vcard__idx{font-size:12px;color:var(--muted);letter-spacing:.1em;font-variant-numeric:tabular-nums;flex:0 0 auto}
+
+/* 分类筛选 */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;font-size:13px;letter-spacing:.08em;white-space:nowrap;
+  border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.02);transition:all .25s var(--ease)}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent-2),var(--accent));border-color:transparent;color:#FFF9F2}
+
+/* 台词目录 */
+.idx{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02)}
+.idx summary{list-style:none;cursor:pointer;padding:14px 18px;font-size:14px;letter-spacing:.12em;color:var(--gold);display:flex;justify-content:space-between;align-items:center}
+.idx summary::-webkit-details-marker{display:none}
+.idx summary::after{content:"＋";font-size:16px;opacity:.8}
+.idx[open] summary::after{content:"－"}
+.idx__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:0 12px 14px;max-height:340px;overflow-y:auto}
+.idx__grid button{text-align:left;padding:8px 10px;border-radius:8px;font-size:12.5px;line-height:1.5;color:var(--muted);
+  border:1px solid transparent;transition:all .2s}
+.idx__grid button:hover{color:#FFF7EC;border-color:var(--line);background:color-mix(in srgb,var(--accent-2) 10%,transparent)}
+.idx__grid button[aria-current="true"]{color:#FFF9F2;background:color-mix(in srgb,var(--accent) 26%,transparent);border-color:color-mix(in srgb,var(--accent-2) 50%,transparent)}
+.idx__grid button b{display:block;font-weight:400;font-size:11px;color:color-mix(in srgb,var(--gold) 75%,transparent);letter-spacing:.08em}
+
+/* ---------- 图册：整页翻动的全屏画廊 ---------- */
+.folio{position:relative;margin-top:56px;height:100svh;min-height:560px;max-height:1080px;overflow:hidden;
+  display:flex;flex-direction:column;background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  isolation:isolate;user-select:none;-webkit-user-select:none}
+.folio__bg{position:absolute;inset:-8%;z-index:-2;background-position:center;background-size:cover;filter:blur(44px) brightness(.4) saturate(1.3);
+  transform:scale(1.12);opacity:0;transition:opacity .7s var(--ease)}
+.folio__bg.is-on{opacity:.95}
+.folio::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  linear-gradient(to bottom,color-mix(in srgb,var(--bg) 78%,transparent) 0%,color-mix(in srgb,var(--bg) 10%,transparent) 24%,color-mix(in srgb,var(--bg) 8%,transparent) 70%,color-mix(in srgb,var(--bg) 86%,transparent) 100%)}
+.folio__head{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
+  padding:calc(20px + env(safe-area-inset-top)) 18px 4px}
+.folio__kicker{font-size:10px;letter-spacing:.42em;color:var(--gold);opacity:.9}
+.folio__title{margin-top:2px;font-family:var(--kai);font-weight:400;font-size:26px;letter-spacing:.16em;color:#FFF7EC;line-height:1.2}
+.folio__count{font-family:var(--kai);font-size:14px;letter-spacing:.08em;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.folio__count b{font-weight:400;font-size:30px;line-height:1;color:#FFF7EC;margin-right:3px}
+.folio__stage{position:relative;flex:1;min-height:0;perspective:1500px;overflow:hidden}
+.folio__slide{position:absolute;inset:0;pointer-events:none;
+  transform-style:preserve-3d;backface-visibility:hidden;opacity:0;
+  transition:transform .62s var(--ease),opacity .46s var(--ease);will-change:transform,opacity}
+.folio__slide.is-active{opacity:1;pointer-events:auto;z-index:2}
+.folio__slide.is-right{transform:translateX(16%) rotateY(-34deg) scale(.9);z-index:1}
+.folio__slide.is-left{transform:translateX(-16%) rotateY(34deg) scale(.9);z-index:0}
+.folio__slide img{position:absolute;inset:10px 14px 6px;margin:auto;width:auto;height:auto;
+  max-width:calc(100% - 28px);max-height:calc(100% - 16px);object-fit:contain;border-radius:8px;
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 26px 60px rgba(0,0,0,.62),0 0 0 6px rgba(255,255,255,.04);
+  background:rgba(8,12,30,.5);-webkit-user-drag:none}
+.folio__arrow{position:absolute;top:50%;z-index:4;width:44px;height:44px;margin-top:-22px;border-radius:50%;
+  border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 62%,transparent);color:var(--gold);font-size:22px;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);transition:all .25s var(--ease)}
+.folio__arrow:hover{background:var(--accent);color:#fff;border-color:transparent}
+.folio__arrow--prev{left:10px}
+.folio__arrow--next{right:10px}
+.folio__foot{position:relative;z-index:3;padding:4px 0 calc(10px + env(safe-area-inset-bottom))}
+.folio__cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 18px 8px}
+.folio__cap b{font-weight:400;font-family:var(--kai);font-size:14px;letter-spacing:.14em;color:var(--gold);white-space:nowrap}
+.folio__cap span{font-size:12px;letter-spacing:.1em;color:color-mix(in srgb,var(--text) 82%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folio__thumbs{display:flex;gap:6px;overflow-x:auto;padding:2px 14px 8px;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-x:contain}
+.folio__thumbs::-webkit-scrollbar{display:none}
+.folio__thumbs button{position:relative;flex:0 0 auto;width:46px;height:58px;border-radius:7px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.12);opacity:.5;transition:all .28s var(--ease);background:var(--bg-3)}
+.folio__thumbs button img{width:100%;height:100%;object-fit:cover}
+.folio__thumbs button[aria-current="true"]{opacity:1;border-color:var(--accent-2);transform:translateY(-3px);
+  box-shadow:0 8px 18px rgba(0,0,0,.5),0 0 0 2px color-mix(in srgb,var(--accent-2) 40%,transparent)}
+.folio__tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 18px}
+.folio__hint{font-size:11px;letter-spacing:.14em;color:color-mix(in srgb,var(--muted) 88%,transparent);flex:1;min-width:0;line-height:1.5}
+.folio__board-btn{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+  font-size:12px;letter-spacing:.14em;color:var(--gold);background:color-mix(in srgb,var(--bg) 55%,transparent);transition:all .25s var(--ease)}
+.folio__board-btn:hover{background:var(--accent);color:#fff;border-color:transparent}
+.folio__board-btn svg{width:13px;height:13px}
+
+/* 总览网格（覆盖层） */
+.board{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:color-mix(in srgb,var(--bg) 96%,#000);backdrop-filter:blur(8px)}
+.board__head{display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 20px 12px;border-bottom:1px solid var(--line-soft)}
+.board__head p{font-family:var(--kai);font-size:18px;letter-spacing:.16em;color:#FFF7EC}
+.board__head span{font-size:12px;letter-spacing:.14em;color:var(--gold);margin-left:8px}
+.board__close{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);color:var(--gold);font-size:17px;display:grid;place-items:center}
+.board__grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 14px calc(24px + env(safe-area-inset-bottom));align-content:start}
+.board__grid button{position:relative;aspect-ratio:3/4;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:var(--bg-3);transition:transform .25s var(--ease),border-color .25s}
+.board__grid button img{width:100%;height:100%;object-fit:cover}
+.board__grid button:hover{transform:scale(1.025);border-color:var(--accent-2)}
+.board__grid button[aria-current="true"]{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent)}
+.board__grid button i{position:absolute;left:6px;bottom:6px;font-style:normal;font-size:10px;letter-spacing:.08em;color:#FFF7EC;background:rgba(6,9,24,.66);padding:1px 6px;border-radius:999px}
+
+/* ---------- 横幅（两张图之间的引句条） ---------- */
+.band{position:relative;margin-top:56px;height:min(52vw,340px);min-height:190px;overflow:hidden;display:grid;place-items:center;background:var(--bg-2)}
+.band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.band--blank{background:
+  radial-gradient(80% 120% at 85% 20%,color-mix(in srgb,var(--accent) 42%,transparent),transparent 62%),
+  radial-gradient(70% 100% at 10% 90%,color-mix(in srgb,var(--accent-2) 22%,transparent),transparent 65%),
+  linear-gradient(120deg,var(--bg-2),var(--bg-3))}
+.band__scrim{position:absolute;inset:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 85%,transparent),color-mix(in srgb,var(--bg) 30%,transparent) 38%,color-mix(in srgb,var(--bg) 30%,transparent) 62%,color-mix(in srgb,var(--bg) 90%,transparent))}
+.band--blank .band__scrim{background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 10%,transparent) 50%,transparent)}
+.band__q{position:relative;padding:0 26px;text-align:center;font-family:var(--kai);font-size:clamp(19px,5vw,30px);letter-spacing:.1em;color:#FFF8EE;
+  text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.band__q small{display:block;margin-top:10px;font-family:var(--serif);font-size:12px;letter-spacing:.3em;color:var(--gold)}
+
+/* ---------- 页脚 ---------- */
+.foot{margin-top:64px;padding:44px 20px 30px;text-align:center;border-top:1px solid var(--line);background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--accent) 14%,transparent))}
+.foot__mark{font-family:var(--kai);font-size:30px;letter-spacing:.3em;color:#FFF7EC;padding-left:.3em}
+.foot__seal{width:52px;height:52px;margin:16px auto 0;border:2px solid var(--accent);border-radius:6px;color:var(--accent);
+  font-family:var(--kai);font-size:15px;line-height:1.2;display:grid;align-content:center;justify-items:center;transform:rotate(-3deg);padding:2px}
+.foot__seal span{display:block}
+.foot__line{margin-top:16px;font-size:14px;color:var(--text)}
+.foot__nfc{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--line);font-size:11px;letter-spacing:.22em;color:var(--gold)}
+.foot__nfc svg{width:14px;height:14px}
+.foot__copy{margin-top:16px;font-size:11px;color:color-mix(in srgb,var(--muted) 78%,transparent);letter-spacing:.05em;line-height:1.9;text-wrap:balance}
+
+/* ---------- 底部导航 ---------- */
+.tabbar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:20;
+  width:max-content;max-width:calc(100vw - 20px);
+  display:flex;gap:4px;padding:5px;border-radius:999px;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);transition:transform .45s var(--ease);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.tabbar.is-on{transform:translate(-50%,0)}
+.tabbar a{padding:8px 16px;border-radius:999px;font-size:13px;letter-spacing:.12em;color:var(--muted);text-decoration:none;
+  white-space:nowrap;transition:all .25s}
+.tabbar a[aria-current="true"]{background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#FFF9F2}
+/* 画廊占满视口时让出底部空间（由总览按钮接管导航） */
+body.folio-on .tabbar{transform:translate(-50%,160%);pointer-events:none}
+
+/* ---------- 进场 ---------- */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:719px){.hero__scroll{display:none}}
+@media (min-width:720px){
+  .sec{padding:84px 28px 10px}
+  .pcard{padding:32px 34px 20px;min-height:460px;max-height:min(72vh,620px)}
+  .pcard__body{font-size:16.5px}
+  .pcard__fig{max-height:190px}
+  .pcard__fig img{height:190px}
+  .vcard{padding:32px 34px 26px;min-height:360px}
+  .hero__body{padding:120px 40px 56px}
+  .folio__head{padding:26px 34px 6px}
+  .folio__title{font-size:32px}
+  .folio__slide img{inset:14px 40px 8px;max-width:calc(100% - 80px);max-height:calc(100% - 22px)}
+  .folio__arrow{width:50px;height:50px;margin-top:-25px;font-size:24px}
+  .folio__arrow--prev{left:20px}
+  .folio__arrow--next{right:20px}
+  .folio__thumbs{padding:4px 30px 10px;gap:8px}
+  .folio__thumbs button{width:54px;height:66px}
+  .folio__cap,.folio__tools{padding-left:34px;padding-right:34px}
+  .board__grid{grid-template-columns:repeat(5,1fr);gap:10px;padding:18px 24px 28px}
+}
+@media (max-width:719px){
+  .folio{max-height:none}
+  .folio__slide.is-right{transform:translateX(22%) rotateY(-38deg) scale(.88)}
+  .folio__slide.is-left{transform:translateX(-22%) rotateY(38deg) scale(.88)}
+}
+@media (min-width:1040px){
+  .deck__arrow{display:inline-flex}
+  .deck__arrow--prev{left:-30px}
+  .deck__arrow--next{right:-30px}
+  [data-deck="story"]{max-width:860px;margin:0 auto}
+  .folio__title{font-size:36px}
+  .folio__slide img{inset:16px 80px 10px;max-width:calc(100% - 160px);max-height:calc(100% - 26px);border-radius:10px}
+  .board__grid{grid-template-columns:repeat(6,1fr);gap:12px;padding:22px 40px 34px}
+  .board__grid button{aspect-ratio:4/5}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <img class="hero__img" id="heroImg" alt="" hidden>
+  <div class="hero__deco" aria-hidden="true"></div>
+  <div class="hero__scrim"></div>
+  <div class="petals" aria-hidden="true"></div>
+  <div class="hero__body">
+    <p class="hero__eyebrow" id="heroEyebrow"></p>
+    <div class="hero__title">
+      <h1 class="hero__name" id="heroName">角色名</h1>
+      <span class="hero__alias" id="heroAlias" hidden></span>
+    </div>
+    <p class="hero__en" id="heroEn" hidden></p>
+    <p class="hero__quote" id="heroQuote" hidden></p>
+    <div class="hero__cta" id="heroCta"></div>
+  </div>
+  <p class="hero__hint" aria-hidden="true">封面占位 · CHAR.cover</p>
+  <div class="hero__scroll" aria-hidden="true"><span>SCROLL</span><i></i></div>
+</header>
+
+<main>
+  <!-- 她的故事 -->
+  <section class="sec reveal" id="story" hidden>
+    <div class="sec__head">
+      <p class="sec__kicker" id="storyKicker"></p>
+      <h2 class="sec__title" id="storyTitle"></h2>
+      <p class="sec__sub" id="storySub"></p>
+      <div class="sec__rule"></div>
+    </div>
+    <div class="deck" data-deck="story" tabindex="0" aria-label="故事卡片，可左右翻页">
+      <button class="deck__arrow deck__arrow--prev" data-dir="-1" aria-label="上一则">‹</button>
+      <div class="deck__viewport"><div class="deck__track"></div></div>
+      <button class="deck__arrow deck__arrow--next" data-dir="1" aria-label="下一则">›</button>
+      <div class="deck__nav">
+        <button class="deck__btn" data-dir="-1" aria-label="上一则">‹</button>
+        <div class="deck__dots"></div>
+        <span class="deck__count"></span>
+        <button class="deck__btn" data-dir="1" aria-label="下一则">›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 横幅 1（故事与台词之间） -->
+  <section class="band reveal" id="band1" aria-label="横幅" hidden></section>
+
+  <!-- 听她说 -->
+  <section class="sec reveal" id="voice" hidden>
+    <div class="sec__head">
+      <p class="sec__kicker" id="voiceKicker"></p>
+      <h2 class="sec__title" id="voiceTitle"></h2>
+      <p class="sec__sub" id="voiceSub"></p>
+      <div class="sec__rule"></div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="台词分类"></div>
+    <div class="deck" data-deck="voice" tabindex="0" aria-label="台词卡片，可左右翻页">
+      <button class="deck__arrow deck__arrow--prev" data-dir="-1" aria-label="上一句">‹</button>
+      <div class="deck__viewport"><div class="deck__track"></div></div>
+      <button class="deck__arrow deck__arrow--next" data-dir="1" aria-label="下一句">›</button>
+      <div class="deck__nav">
+        <button class="deck__btn" data-dir="-1" aria-label="上一句">‹</button>
+        <div class="deck__bar"><i></i></div>
+        <span class="deck__count"></span>
+        <button class="deck__btn" data-dir="1" aria-label="下一句">›</button>
+      </div>
+    </div>
+    <details class="idx" id="idx">
+      <summary>全部台词目录</summary>
+      <div class="idx__grid" id="idxGrid"></div>
+    </details>
+  </section>
+
+  <!-- 横幅 2（台词与图册之间） -->
+  <section class="band reveal" id="band2" aria-label="横幅" hidden></section>
+
+  <!-- 图册：整页翻动的全屏画廊 -->
+  <section class="folio reveal" id="gallery" hidden>
+    <div class="folio__bg" id="folioBgA" aria-hidden="true"></div>
+    <div class="folio__bg" id="folioBgB" aria-hidden="true"></div>
+    <header class="folio__head">
+      <div>
+        <p class="folio__kicker" id="galKicker"></p>
+        <h2 class="folio__title" id="galTitle"></h2>
+      </div>
+      <p class="folio__count" aria-live="polite"><b id="folioCur">01</b>/ <span id="folioTotal">00</span></p>
+    </header>
+    <div class="folio__stage" id="folioStage" role="region" aria-roledescription="画廊" aria-label="图册，可左右翻页" tabindex="0">
+      <div class="folio__track" id="folioTrack"></div>
+      <button class="folio__arrow folio__arrow--prev" id="folioPrev" type="button" aria-label="上一张">‹</button>
+      <button class="folio__arrow folio__arrow--next" id="folioNext" type="button" aria-label="下一张">›</button>
+    </div>
+    <footer class="folio__foot">
+      <div class="folio__cap"><b id="folioNo">No.01</b><span id="folioCap"></span></div>
+      <div class="folio__thumbs" id="folioThumbs" aria-label="缩略图"></div>
+      <div class="folio__tools">
+        <span class="folio__hint" id="folioHint">左右滑动 · 键盘 ← → 翻页</span>
+        <button class="folio__board-btn" id="folioBoardBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
+          <span>总览</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="foot__mark"></p>
+  <div class="foot__seal"></div>
+  <p class="foot__line"></p>
+  <div class="foot__nfc">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 8a6 6 0 0 0 0 8M9 5.5a9.5 9.5 0 0 0 0 13M12 3a13 13 0 0 0 0 18"/><circle cx="17.5" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+    <span>SCANNED VIA NFC TAG</span>
+  </div>
+  <p class="foot__copy"></p>
+</footer>
+
+<nav class="tabbar" id="tabbar" aria-label="页面导航" hidden></nav>
+
+<div class="board" id="board" hidden role="dialog" aria-modal="true" aria-label="图册总览">
+  <div class="board__head">
+    <p>图册总览<span id="boardCount"></span></p>
+    <button class="board__close" id="boardClose" type="button" aria-label="关闭总览">✕</button>
+  </div>
+  <div class="board__grid" id="boardGrid"></div>
+</div>
+
+<script>
+/* =====================================================================
+   1. 角色配置 —— 只改这一块
+   ---------------------------------------------------------------------
+   带「留空」注释的字段：留空时对应元素自动隐藏或改用占位样式
+   ===================================================================== */
+
+var CHAR = {
+  "pageTitle": "茜特菈莉 · 白星黑曜",
+  "desc": "茜特菈莉角色展示页：游戏内官方角色故事、全部语音台词与整页画廊。",
+  "name": "茜特菈莉",
+  "alias": "白星黑曜",
+  "en": "CITLALI",
+  "eyebrow": "原神 · 纳塔 · 烟谜主大萨满",
+  "quote": "「岁月献给小酒杯，借钱九出十三归。」",
+  "cover": "assets/img/cover.webp",
+  "coverPos": "50% 26%",
+  "avatar": "assets/img/avatar.webp",
+  "seal": "黑曜",
+  "petals": true,
+  "cta": [
+    {
+      "text": "读她的故事",
+      "href": "#story"
+    },
+    {
+      "text": "听她说话",
+      "href": "#voice"
+    }
+  ],
+  "sections": {
+    "story": {
+      "kicker": "CHARACTER STORY",
+      "title": "她的故事",
+      "sub": "游戏内角色面板 · 全部故事条目"
+    },
+    "voice": {
+      "kicker": "VOICE LINES",
+      "title": "听她说",
+      "sub": "游戏内全部语音台词 · 共 {n} 句"
+    },
+    "gallery": {
+      "kicker": "GALLERY",
+      "title": "图册",
+      "sub": "",
+      "hint": "左右滑动翻页 · 点缩略图或「总览」跳转"
+    }
+  },
+  "bands": {
+    "afterStory": {
+      "img": "assets/img/band-1.webp",
+      "quote": "「我等皆是在时光中漫游的飞鸟。」",
+      "note": "角色故事 · 其五"
+    },
+    "afterVoice": {
+      "img": "assets/img/band-2.webp",
+      "quote": "「出来干活！」",
+      "note": "元素战技 · 其一"
+    }
+  },
+  "footer": {
+    "mark": "白星黑曜",
+    "seal": "茜特菈莉",
+    "quote": "「直到所有星辰消隐，直到所有的火熄灭，直到迷烟散尽。」",
+    "nfc": "SCANNED VIA NFC TAG",
+    "copy": "同人自用展示页 · 非官方 · 《原神》角色、故事与语音版权归米哈游所有"
+  }
+};
+
+/* --- 角色故事：9 则，每则一张翻页卡片（story-1/story-2 为卡片插图） --- */
+var STORIES = [
+  {
+    "no": "壹",
+    "title": "角色详细",
+    "meta": "角色详细 · 烟谜主的大萨满，令所有族人敬畏的黑曜石奶奶。",
+    "quote": "",
+    "img": "",
+    "body": [
+      "「萨满」是源自烟谜主的一个神秘职业，他们掌握着许多神奇的秘术，智慧而又强大。在纳塔人的印象中，无论是想求医问药，还是想搞清楚某种晦涩的预言，找这些萨满准没错。他们可以是医生，也可以是先知，日常琐事需要他们，重要事务也需要他们。总的来说，萨满是一个受人尊敬的职业。",
+      "而在诸多萨满之上，还有一类被称为「大萨满」的存在。据说只有在秘术造诣上登峰造极的萨满才能获得这个称号，纳塔历史上出现过的大萨满屈指可数。他们的事迹就像是夜空中最闪耀的星辰，在萨满这个职业的神秘底色上又添加了一抹传奇的色彩。",
+      "茜特菈莉就是大萨满之一，也是纳塔当下唯一的大萨满。",
+      "但与众人印象不同的是，日常琐事找不到她，重要事务也找不到她，甚至部族祭祀这样的大事她也几乎没有参与过。外人想要找这位大萨满求助，需要经历的波折可能比纳塔的横沟还多。",
+      "「找黑曜石奶奶？最好不要去打扰她！非要去的话，做好心理准备——先说好，不要牵扯到我…」",
+      "烟谜主的大多数族人都会这样回复，仿佛茜特菈莉是某种危险而又强大的魔物。",
+      "「那个大萨满…哈哈，你也确实只能去找她帮忙，毕竟伟大的圣龙可没时间搭理你这种货色。看在你诚恳发问的份上，我准许你带着我的名号去叫门，她肯定会认真帮你办事的。」",
+      "某只自称圣龙的奇怪存在会这样回复，仿佛茜特菈莉是一个可以被轻易摆平的小角色。",
+      "「找奶奶帮忙啊？那你可算找对人了，奶奶知道的可多了！你知道地址吗？算了，我带你去吧。对了，一定要不停地敲门，奶奶她有点怕生，所以我们要主动一点。」",
+      "某位来自流泉之众的金牌向导会这样回复，仿佛茜特菈莉是一个害羞的女孩儿。",
+      "「是要找茜特菈莉帮忙吗？这确实是个明智的选择，纳塔的许多大事都是在她的帮助下才办成的，想必你的困惑也可以在她那里得到解答吧。」",
+      "那位掌握圣火的伟大领袖则这样回复，仿佛茜特菈莉是一位富有责任心，且平易近人的长者。",
+      "最终，一番打听过后，求助者往往只能收获更多的疑惑，然后不得不选择放弃。"
+    ]
+  },
+  {
+    "no": "贰",
+    "title": "角色故事 · 其一",
+    "meta": "好感 2 级解锁 · 「找黑曜石奶奶？最好不要去打扰她！」",
+    "quote": "只要墙上的涂鸦还在更新，她就可以假装那段时光并没有逝去。",
+    "img": "",
+    "body": [
+      "茜特菈莉的住所远离部族居民区，独自坐落在山间一隅，是个避世隐居的好去处。但从外观上来看，这座偏僻的住所并没有像其他隐士居处那样融入自然景色，反而分外惹眼。",
+      "这主要归咎于门外墙壁上的那些涂鸦。这些涂鸦鲜艳、夸张，充满挑衅的意味，仿佛就是为了激怒某人才创作的。要解释清楚这一点，就不得不提到一个在烟谜主萨满之间流传的古怪传统——他们会在熟识的同辈中寻找强者，然后制造巧合，让自己的学生和这位强大的萨满结下恩怨，并利用来自这位萨满的压迫感敦促学生们进步。或许是萨满之间的师徒关系掺杂了不少亲情元素，面对自己潜意识中的怜爱之心，他们需要借助一位严厉的师叔或者师伯来执行必要的考验。很多年前，彼时的另一位大萨满维奇琳将茜特菈莉选为了自己学生的结怨对象，具体方式就是让他们在茜特菈莉住所的外墙上留下挑衅的涂鸦，作为发出挑战的宣言。",
+      "茜特菈莉也确实很好地尽到了「敦促后辈进步」的职责，那些因为有大萨满当老师就自视甚高的后辈没人能在她面前坚持过一个照面，之后无一不重新变得谦虚谨慎，对萨满这份职业充满了敬畏感。",
+      "而维奇琳离世后，她的徒子徒孙仍旧将茜特菈莉选为学生们的结怨对象，并声称这是她的遗愿。",
+      "虽说这多少违背了传统，但烟谜主的族民们大多不感到意外。历史上的维奇琳是与茜特菈莉齐名的大萨满，据说她最了解茜特菈莉的实力，也最敬佩茜特菈莉的实力。在她看来，只有敢于挑战茜特菈莉的人才能继承她的衣钵。事实也正如这位大萨满所期望的那样，挑战茜特菈莉的行为真的产生了某种正面效果，敢于直面她的后辈大多取得了远超常人的成就，或是在部族担任要职，或是在秘术造诣上颇有建树。于是借助涂鸦向茜特菈莉发起挑战的行为也被传承下来，成为了某种新的传统。",
+      "不过这真的苦了那些传承自维奇琳的萨满，他们从学徒阶段开始就要在茜特菈莉手里经历惨败，后来不得已修改了维奇琳定下的挑战标准，改为在茜特菈莉面前坚持足够长的时间就可以。关于黑曜石奶奶的种种传闻，也因为这些失败者的惨状而传播开来。",
+      "一旦来者挑战失败，茜特菈莉就会用秘术把对方留下的涂鸦清理掉。于是在长久的时光中，外墙上的涂鸦不停地更新着，茜特菈莉的态度也从最初的厌烦逐渐变得平淡。以她的实力和地位，轻而易举就能叫停这种恼人的行为，然而她却默许了这种行为的存在。谈到个中原委，有人觉得茜特菈莉是想利用那些挑战失败的人宣扬自己的威名，也有人觉得这位漠视一切的大萨满至少还保留了一丝锻炼后辈的责任心。",
+      "或许只有茜特菈莉知道，这满墙的涂鸦总能让她想起与老对手切磋的那段时光。只要墙上的涂鸦还在更新，她就可以假装那段时光并没有逝去。"
+    ]
+  },
+  {
+    "no": "叁",
+    "title": "角色故事 · 其二",
+    "meta": "好感 3 级解锁 · 两百年的读者，最爱的轻小说是哪一本？",
+    "quote": "「有关记忆的故事，总是与得而复失的瞬间相连。」",
+    "img": "assets/img/story-1.webp",
+    "body": [
+      "要问起茜特菈莉最大的爱好是什么，熟识她的人、害怕她的人、甚至刚刚从传闻中了解到她的人，都会给出一个相同的答案——轻小说。人们第一次见到茜特菈莉时，首先看到的几乎都是她举着一本轻小说阅读的样子。",
+      "不过，要问起茜特菈莉最喜欢的轻小说是哪一本，即便是最熟悉她的那些人也给不出统一的答案。",
+      "有的人认为是《蜃楼战记》，这是她最常向别人讲起的轻小说，也可能是她读到的第一部轻小说。有小道消息声称，这本古早的轻小说换了三次作者都没能完结，甚至最初的读者们都已经离世，只剩下茜特菈莉这个活了两百年的读者还有继续追更的机会。这样的一部小说让茜特菈莉那漫长的寿命突然有了特别的意义，所以最有可能成为她的最爱。",
+      "也有人认为是《沉秋拾剑录》，毕竟这是许多纳塔人都有所耳闻的大热作。不过旁人提起这部作品茜特菈莉往往会很不开心，倒不是她对小说的内容有什么看法，而是某次签售会没有开到纳塔的事让她耿耿于怀。",
+      "还有人在《转生成为雷电将军，然后天下无敌》和《拜托了我的狐仙宫司》这两个选择之间激烈地辩论。一方认为茜特菈莉最喜欢的是前者，毕竟她曾经因为买到的《转生雷电将军》不是第一版就大为光火，吓坏了书商；另一方认为茜特菈莉最喜欢的是后者，他们亲眼看到茜特菈莉用最凌厉的手段教训了一群挑战者，仅仅是因为这些人的突然打扰害她错过了《狐仙宫司》精装版的抢购。",
+      "茜特菈莉从来没有正面回答过这个问题，最终也没有人知道正确答案。不过，有个胆大的好事者偷偷传出消息，茜特菈莉用来摆放轻小说的书架上有个暗格，不但极为隐秘，还用特殊的秘术进行了多重封印。很显然，里面存放的就是她最喜欢的轻小说。",
+      "——茜特菈莉立刻察觉到这个好事者是曾经闯入她住处的毛贼，转头就把这个家伙暴揍一顿后扭送给部族守卫。从此以后，她住处的秘术禁制又多了一层。",
+      "但她一直没有否认那个毛贼的说法，因为她的书架上确实存在一个暗格。",
+      "存放在里面的既不是当下的大热作，也不是极具收藏价值的绝版书，而是一部在稻妻本地都不太有名的轻小说——《新六狐传》。",
+      "这就是茜特菈莉最喜欢的轻小说吗？很难说。让茜特菈莉将它专门存放在这里的原因，或许是她翻开这本小说读到的第一句话。",
+      "「有关记忆的故事，总是与得而复失的瞬间相连。」"
+    ]
+  },
+  {
+    "no": "肆",
+    "title": "角色故事 · 其三",
+    "meta": "好感 4 级解锁 · 她到底多少岁了？",
+    "quote": "从那时起，我开始数年份，到现在正好两百年了吧…",
+    "img": "",
+    "body": [
+      "茜特菈莉的朋友们想要给她庆生时总会面对一个很棘手的问题——她到底多少岁了？",
+      "反正从外表是什么都看不出来。",
+      "按照茜特菈莉经常挂在嘴边的说法，这个答案似乎是两百岁。但按照烟谜主部族内一些长者的说法，茜特菈莉肯定不止两百岁，因为她熟知很多发生在两百年前的事。",
+      "「难道是因为奶奶小时候也被龙领养过？」恰斯卡会发出这样的猜测，她小时候有段时间就因为被绒翼龙领养而搞不清楚自己的真实年龄。",
+      "「两百岁或者两百多岁，奶奶都还是奶奶啊。」当大家向欧洛伦询问时，他会这样回答。作为从小被茜特菈莉养大的人，欧洛伦最能体会到岁月在她身上的「模糊感」。",
+      "但是希诺宁不喜欢这个答案，毕竟大家还要定制蛋糕，一个模糊的数字只会给店家带去困扰。对于她来说，明确需求是身为客户最基本的道德。",
+      "「哈哈！区区两百年就让你们如此苦恼，要是你们知道本圣龙活过的岁月…」煞风景的阿乔则会被基尼奇眼疾手快地打飞。",
+      "「要不就按两百岁算嘛！奶奶总说自己两百岁情有可原，就像漂亮的姐姐们总喜欢说自己永远十八岁嘛，这样显得年轻！」玛拉妮的建议让大家沉思了一段时间，最后遭到否决。再怎么讲，用「永远两百岁」来表示自己年轻也太离谱了。",
+      "其他人都感到无奈时，行动力最高的伊安珊请来了玛薇卡，希望能从圣火传承的记忆中找到线索。然而玛薇卡也没能就茜特菈莉的年龄问题给出准确答案，历代火神记忆中的茜特菈莉都过着离群索居的生活，从这些记忆入手也很难推断出茜特菈莉的具体年龄。",
+      "大家就这样纠结了很久，毕竟直接询问茜特菈莉根本不是可选项。这位犀利的大萨满会当即识破他们的意图，让庆生会的惊喜感荡然无存。",
+      "最终，大家还是选择先将这个棘手的问题放到一边，商讨出了一种不需要年龄标识的蛋糕设计方案。",
+      "生日当天的夜晚，用敲门声将茜特菈莉引出房门后，大家动作麻利地将蛋糕和各种礼品展示出来，这场筹谋许久的庆生会终于被成功举办。",
+      "或许是大家盛情难却，那一晚的茜特菈莉喝了很多酒。在她醉眼惺忪时，好奇的大家还是问出了那个困扰他们许久的问题。",
+      "「奶奶我具体多少岁了？嗝！跟你们讲个有趣的事情，这个世界上，活得很长的人肯定不只我一个…他们应该都是这样的，一开始能数清年份，到后来，活得越久越嫌麻烦，就渐渐不再关注具体的数字了…嗝！奶奶我呢，有点奇怪…我一开始反倒没有关心具体的年份，等经历了某件事之后，我才忽然注意到岁数越来越大这种事情…从那时起，我开始数年份，到现在正好两百年了吧…嗝！」",
+      "大家终于明白了两百年这种说法的由来，但也因此产生了新的疑问。两百多年来都如此年轻的茜特菈莉，会因为什么样的事开始注意到岁月的流逝呢？",
+      "但大家还是收回了自己的好奇心，因为他们看到茜特菈莉正呆呆地望向夜空——这意味着她已经睡着了。"
+    ]
+  },
+  {
+    "no": "伍",
+    "title": "角色故事 · 其四",
+    "meta": "好感 5 级解锁 · 两个二十年，一位老对手，一片花海。",
+    "quote": "纳塔的野花开得再美，也总会在旱季枯萎。",
+    "img": "",
+    "body": [
+      "名为维奇琳的少女是茜特菈莉的同窗，名为小爪的暝视龙是少女的龙族伙伴。在维奇琳摆出迎战的架势时，小爪也在旁边卖力地跃动着，以此助威。",
+      "「你就是长辈们说的那个天才？来和我一决胜负吧！」",
+      "「…神经病？」",
+      "两人之间的第一次交手就这样突兀地开始，最后以维奇琳的惨败而结束。之后每隔一段时间，维奇琳就会带着小爪再次出现在茜特菈莉家门外。最开始的几次，维奇琳带来的是言辞热烈的战书。之后的几次，和战书一起交到茜特菈莉手上的还有许多零食。再之后的几次，维奇琳甚至还带来了从大人那里偷来的酒。不知是被品质上乘的酒水打动，还是终于接受了无法让维奇琳放弃的事实，茜特菈莉不再抗拒维奇琳的到来。",
+      "如此，二十年匆匆流过。",
+      "直到某一天，双方第一次打成平手，茜特菈莉终于接受了维奇琳的邀请，在月光下分享美酒和零食。",
+      "「获得大萨满称号的时间也是同一天啊…看来比这个也分不出高下。」",
+      "「打成平手已经很不错了，作为我的对手总该满足了吧？或许你以后可以不再来烦我了…」",
+      "「当然要继续来啊！就算不是对手，我们也是二十年的老朋友了。」",
+      "朦胧的夜色中，微醺的茜特菈莉看向维奇琳，她忽然注意到，当年那个莽撞的少女早已成为了一位风姿绰约的大萨满，当年的小爪也已经比她们都高出一头，获得了成年暝视龙才有的庄严仪态。",
+      "「是啊，二十年的老朋友…」",
+      "被匆匆光阴隐藏的诸多细节一起涌入脑海，茜特菈莉确实从中品出了名为友情的诸多温暖，却也嗅到了一丝令她疑惑的危机感。",
+      "星辰流转，又一个二十年匆匆流过。",
+      "某一天，再次随手击败挑战者后，茜特菈莉像往常那样清理对方留下的涂鸦，直到一个熟悉的脚步声打断了她的动作。",
+      "「老朋友，好长时间没找我喝酒了，在生气？」",
+      "「想要约架就亲自来，为什么让这些废物来烦我？」",
+      "「因为…我也到了必须招收学生的年纪了。」",
+      "忽然意识到了什么的茜特菈莉转过身去，多日不见的老友不知何时多了几道皱纹，风华不再。而维奇琳似乎察觉到了茜特菈莉的眼神中所包含的复杂情绪，她尝试做些什么，于是指向不远处的田野，此时正值花季。",
+      "「纳塔的野花开得再美，也总会在旱季枯萎。但是我们从来不会对此感到困扰，因为来年这里还会有一片花海，不是吗？」",
+      "「我们现在看到的这些花，哪一朵还会出现在来年的那片花海里？终究是什么都没有留下，不是吗？」",
+      "「…会有什么被留下来的，老朋友，再给我一些时间，我想我能给你答案。」",
+      "维奇琳最终没能抚平茜特菈莉眼中的情绪，而茜特菈莉也终于察觉到了那丝危机感的来源。那一夜，兆星滑落天幕，茜特菈莉一夜无眠。",
+      "草木枯荣，维奇琳没有等到下一个二十年。",
+      "……",
+      "许多年后，当茜特菈莉清理墙上的涂鸦时，她又回想起那个少女带着一只幼年暝视龙找她约架的下午。",
+      "无数回忆突然涌上心头，恍如昨日，但又很快随风飘走，散落到遥远的过去。即便是那些没能被维奇琳抚平的情绪，也被漫长的时光稀释成一声轻叹。",
+      "「说起来，你到最后也没给我答案。」",
+      "嘴上这样埋怨着，茜特菈莉却并不责怪维奇琳，因为她觉得那个问题本来就没有答案。几度花开花谢之后，让她记住的那一朵早就不在了，再鲜艳的花朵也会被岁月的沙丘埋葬。"
+    ]
+  },
+  {
+    "no": "陆",
+    "title": "角色故事 · 其五",
+    "meta": "好感 6 级解锁 · 什么会被留下来？",
+    "quote": "「我等皆是在时光中漫游的飞鸟，我流连于记忆的花丛中，寻找能陪我远行的色彩。」",
+    "img": "",
+    "body": [
+      "「我等皆是在时光中漫游的飞鸟，我流连于记忆的花丛中，寻找能陪我远行的色彩。」",
+      "每一次制作用来记录大事件的特殊织物时，茜特菈莉总会想起维奇琳说过的这句话。当年维奇琳将制作这种织物的秘术教给茜特菈莉时，正是以这句话为开场白，带着茜特菈莉步入了那个色彩缤纷的记忆空间。她像是一个娴熟的画师，以记忆为颜料，绘制着一副巨大的画卷。",
+      "学会了这种秘术之后，茜特菈莉学着维奇琳的样子，或是从战士们高举的火把上采下一抹橘红，装点一场伟大的胜利，又或是从墓碑前的花束中摘走一片浅紫，祭奠几位英雄的离去。于是一面面记录历史的织物被制作出来，烟谜主的部族传统也得以延续。",
+      "茜特菈莉早就明白这种秘术的传承者肩负着这样的使命，因此当那位金发的旅者找到她时，她明白自己无法拒绝对方的邀请。这一次，她选取了旅者的「金色」，作为照亮深渊的光芒，也作为终结这场大战的句点。她细心地给整面织物染色，那一段记忆似乎在她手中变得鲜活起来。",
+      "「这样，他们就不会被埋葬在白纸黑字的沙丘里了。」",
+      "突然听到身旁的旅者说出这句话，某种早已被时光稀释的情绪陡然郁积到茜特菈莉的胸口。她又想起了维奇琳的那句话，忽然意识到维奇琳其实遵守了承诺。",
+      "当花朵在旱季枯萎，当一切都被沙丘掩埋，究竟什么会被留下来？",
+      "「是记忆中的色彩。」",
+      "这是维奇琳早就给出的答案，也正是茜特菈莉面对那位旅者的问询可以给出的答案。茜特菈莉知道这个答案会再次把她卷入一个需要直面漫长时光的约定，但这一次她坚定了许多。",
+      "她将早就准备好的信物交给那位旅者，第一次讲述了自己面对这漫长的生命想要许下的心愿。",
+      "「…我希望你的记忆里也会有我的颜色。」"
+    ]
+  },
+  {
+    "no": "柒",
+    "title": "星魔",
+    "meta": "好感 4 级解锁 · 茜特菈琳、伊兹帕帕——两只被当成诅咒的玩偶。",
+    "quote": "它们的表现比起恶魔更像是某种憨态可掬的小动物。",
+    "img": "assets/img/story-2.webp",
+    "body": [
+      "「其一名为茜特菈琳，来自北方的凶星！」",
+      "「其二名为伊兹帕帕，来自南方的恶曜！」",
+      "当有人谈起茜特菈莉身边那两只被她称为「星魔」的玩偶，烟谜主的族人们往往会发出这样的警告，旨在让嚼舌之人尽快闭嘴，以免引来凶恶的诅咒。在传闻中，它们体内寄宿着某种恶魔的意识，唯有黑曜石奶奶的怒火才能令其臣服。于是，这两只玩偶的名号也随着黑曜石奶奶一起，成为了某种可以让小孩停止哭闹的咒语。",
+      "不过，有机会近距离观察这两只玩偶的人都会发现，它们的表现比起恶魔更像是某种憨态可掬的小动物。虽然茜特菈莉经常将它们砸向敌人，但这种攻击手段带给敌人的恐惧甚至比不上她本人的拳头。",
+      "事实上，这两只玩偶体内确实封印着凶恶的星曜，但它们的意识却与此无关。茜特菈莉制作它们时用到了自然死亡的小动物遗骨，附着在遗骨上的残魂被玩偶的身体激活，也让它们拥有了意识。这两只粘人的小东西无法带来任何诅咒，反倒能提供不少类似于宠物的情绪价值。",
+      "茜特菈莉极少向其他人解释这一点，毕竟作为武器还是更吓人一些才好。"
+    ]
+  },
+  {
+    "no": "捌",
+    "title": "神之眼",
+    "meta": "好感 6 级解锁 · 「乌昆博库，『记忆』。」",
+    "quote": "「这曾是我的名字，也将是你的名字。」",
+    "img": "",
+    "body": [
+      "茜特菈莉直到成为大萨满后，也没有获得任何古名。",
+      "即便她已经是烟谜主当之无愧的支柱人物，即便纳塔的许多重大事务要得到她的帮助才能继续推行，但是没有任何英雄的名字能够与她产生呼应。",
+      "人们惋惜，但也无可奈何。自从跨过七十岁的高龄后，茜特菈莉就变得不爱出门。她对这个世界似乎不再抱有任何热情，只处理那些必须由她出面的事务。这样的淡漠感，自然不会得到任何英雄的青睐。",
+      "不过，在大多数人注意不到的地方，茜特菈莉仍旧保留了对某件事物的热忱——制作用来记载历史大事件的特殊织物。",
+      "每制作一面这样的织物，时间的指针都要转过几十年的刻度，带走整整一代人。但她一直坚持着，或许因为这是故友的遗愿，又或许因为制作织物的过程正好可以让她远离人群。她从未期待看到这项使命的尽头，也从未尝试让这份坚持得到回应。",
+      "「只是一种打发时间的方式而已。」她如此认为。",
+      "正因如此，某位先祖利用雾中的彩色谜烟向她发出呼唤的那一晚，她才如此疑惑。",
+      "「你认为，我将会继承你的古名？」",
+      "「你早晚会继承我的古名，你只是还不知道为什么。」",
+      "「请先收下我的寄语，你将来的疑惑可以由它来解答。」",
+      "谜烟变换着色彩，传达着只有茜特菈莉才能解析的语言。",
+      "「我等皆是在时光中漫游的飞鸟。」",
+      "「我流连于青葱的密林，我掠过蔚蓝的海浪，我飞跃火红的岩浆，我拾取金黄的矿石，我追逐粉绒的花羽。」",
+      "「直到暮色降临，我用涂鸦点缀夜空。」",
+      "「我描绘的一切都将被作为赠礼，送给故人的世界。」",
+      "「这曾是我的名字，也将是你的名字。」",
+      "「乌昆博库，『记忆』。」",
+      "展示完这份寄语后，雾中的谜烟随风飘向茜特菈莉身后那面刚刚完成上色的织物，化为某种奇异的流彩，点亮了整幅画面。",
+      "看着眼前的织物，茜特菈莉忽然又回忆起故友离去那一晚。",
+      "「那个家伙留给我的这份使命，也曾是你的使命，对吗？」",
+      "「是的，但它对于你说来好像不只是一份使命。」",
+      "循着色彩的指引，茜特菈莉张开手，一枚闪亮的神之眼不知何时出现在她的手心。",
+      "「它似乎也是你的『心愿』呢。」"
+    ]
+  }
+];
+
+/* --- 角色台词：69 句，68 句带中文原声（assets/voice/NN.mp3） --- */
+var VOICES = [
+  {
+    "id": "v1",
+    "title": "初次见面",
+    "cat": "问候",
+    "text": "「烟谜主」的茜特菈莉，已经透过迷烟看到了未来的道路。诸恶曜必不会伤害你，诸吉星必环绕你。你会拥有强大的「盟友」。请让我也同行。——呃，见到认真的我很奇怪吗？不要用这种眼神看着我啦！",
+    "audio": "assets/voice/01.mp3"
+  },
+  {
+    "id": "v2",
+    "title": "闲聊·小说",
+    "cat": "闲聊",
+    "text": "基、基本上八重堂出版过的小说我都看过。也、也不奇怪吧！",
+    "audio": "assets/voice/02.mp3"
+  },
+  {
+    "id": "v3",
+    "title": "闲聊·喝酒",
+    "cat": "闲聊",
+    "text": "岁月献给小酒杯，借钱九出十三归。",
+    "audio": "assets/voice/03.mp3"
+  },
+  {
+    "id": "v4",
+    "title": "闲聊·出神",
+    "cat": "闲聊",
+    "text": "「出神仪式」对旁人来说还是挺不稳定的，就不要太好奇了吧。",
+    "audio": "assets/voice/04.mp3"
+  },
+  {
+    "id": "v5",
+    "title": "下雨的时候",
+    "cat": "天气",
+    "text": "在家里看小说的好日子。",
+    "audio": "assets/voice/05.mp3"
+  },
+  {
+    "id": "v6",
+    "title": "雨过天晴",
+    "cat": "天气",
+    "text": "今晚应该能看到星星了。",
+    "audio": "assets/voice/06.mp3"
+  },
+  {
+    "id": "v7",
+    "title": "下雪的时候",
+    "cat": "天气",
+    "text": "呜啊，从来没有见过！",
+    "audio": "assets/voice/07.mp3"
+  },
+  {
+    "id": "v8",
+    "title": "在沙漠的时候",
+    "cat": "天气",
+    "text": "呸——啊，我不是在随地吐痰，我怎么可能那么没有素质？是嘴里进飞沙了！你相信我！",
+    "audio": "assets/voice/08.mp3"
+  },
+  {
+    "id": "v9",
+    "title": "早上好",
+    "cat": "问候",
+    "text": "啊——早上好啊。上次这么早起床都是出师以前了。独当一面之后，我都是睡到自然醒。说吧，什么事？",
+    "audio": "assets/voice/09.mp3"
+  },
+  {
+    "id": "v10",
+    "title": "中午好",
+    "cat": "问候",
+    "text": "中午好啊。其实我还是很节制的，起床到中午的时间内是不会喝酒的…至于熬夜主持仪式结果彻夜不眠直到第二天天亮就是另一码事了…",
+    "audio": "assets/voice/10.mp3"
+  },
+  {
+    "id": "v11",
+    "title": "晚上好",
+    "cat": "问候",
+    "text": "晚上好啊。纳塔有些荒野晚上会有很大幅度的降温，别凉着了。燃素活跃的地方倒是白天晚上都一样。你没问？没问也听着！",
+    "audio": "assets/voice/11.mp3"
+  },
+  {
+    "id": "v12",
+    "title": "晚安",
+    "cat": "问候",
+    "text": "晚安。今晚恶曜不显，地灵微眠，迷烟浅睡。是个好夜晚。我的枕头怎么掉地上了…",
+    "audio": "assets/voice/12.mp3"
+  },
+  {
+    "id": "v13",
+    "title": "关于茜特菈莉自己·蜃楼战记",
+    "cat": "关于自己",
+    "text": "哦，你感兴趣啊。《蜃楼战记》是稻妻八重堂中岛纯先生所著的幻想小说，算是八重堂活化石级别的老系列了。故事发生在名叫「苇之原」的幻想岛国。大部分章节的主角都是东渡而来的猫头道士「东之山君」，其真身正是超古代诸侯东王公。小说的篇幅很长很长，中间换过三次作者，最终还是没有揭开「方壶」的真相…",
+    "audio": "assets/voice/13.mp3"
+  },
+  {
+    "id": "v14",
+    "title": "关于茜特菈莉自己·终结",
+    "cat": "关于自己",
+    "text": "纵使「还魂诗」可以唤回血气之身，但星曜、太阳尚有终结，何况生命。你问死亡是什么样的？那就像是在永恒的午后，你骑着龙驰骋在大平原上，天际线那边有一张看不清的脸。无论你速度多快，它都在天边不动。突然某一刻它动了起来，以恐怖的速度和你迎面撞上。你来不及躲避，当看清那张脸时，一切都结束了。",
+    "audio": "assets/voice/14.mp3"
+  },
+  {
+    "id": "v15",
+    "title": "关于我们·帮助",
+    "cat": "关于我们",
+    "text": "欸，除了辈分虚高，我也不知道我在纳塔能帮你什么。你的「盟友」强大，前途光明。在这方面我已经没什么能为你做的了，更何况像我这种年纪的奶奶，一般不都该在家里找把椅子躺着了吗？除非你真的要我帮忙用辈分去压人…你不会真的需要这种吧…",
+    "audio": "assets/voice/15.mp3"
+  },
+  {
+    "id": "v16",
+    "title": "关于我们·局促",
+    "cat": "关于我们",
+    "text": "我、我对你的态度和对其他人一样啊。没、没什么差别吧。呼…好吧，村里人对我的误会已经传了几代人，我早就放弃努力了。但是你不一样，你面前的我才是真正的我。对外无所顾忌、大大咧咧的模样，都是我努力装出来去迎合外界忌惮的…在你面前的局促才是真的我。我就是一个谨小慎微的人啊。我从来都不骗你，但是这个真心话我只说一次。",
+    "audio": "assets/voice/16.mp3"
+  },
+  {
+    "id": "v17",
+    "title": "关于「神之眼」",
+    "cat": "关于自己",
+    "text": "获得神之眼就是获得了另一种强大的「盟友」。不过当我们说某人「盟友」强大的时候，本质上还是在说其人本身超凡。毕竟「盟友」只是协助你的力量，只有你自己拥有无坚不摧的意志，才能把力量发挥出来。",
+    "audio": "assets/voice/17.mp3"
+  },
+  {
+    "id": "v18",
+    "title": "有什么想要分享",
+    "cat": "兴趣",
+    "text": "稻妻的小说连载运到纳塔会晚两周，而合订本要整整晚一年。不知道背后有什么深意。这时间差的两周内，各种稀奇古怪的内部消息、先行透露满天飞，不知道多少是造谣、多少是自己编的。",
+    "audio": "assets/voice/18.mp3"
+  },
+  {
+    "id": "v19",
+    "title": "感兴趣的见闻",
+    "cat": "兴趣",
+    "text": "传说纳塔曾有一种特殊的仙人掌，被我老师的老师称呼为「梅斯卡利脱」。据说食用它能让凡目也看到另一重世界。我也就说说，现在不知道「梅斯卡利脱」灭绝没有。你遇到了可千万别吃。",
+    "audio": "assets/voice/19.mp3"
+  },
+  {
+    "id": "v20",
+    "title": "关于欧洛伦",
+    "cat": "关于同伴",
+    "text": "哼哼。",
+    "audio": "assets/voice/20.mp3"
+  },
+  {
+    "id": "v21",
+    "title": "关于玛拉妮",
+    "cat": "关于同伴",
+    "text": "玛拉妮和我之间有笔算不清楚的账。她应该付我的报酬、弄坏我家门的赔偿、实付报酬、蹭我零食、给我带的小吃…总之算不清了。如果她不介意的话，我倒是想就此两清。正应该睡觉的周末上午十一点…啊，没什么！总之，突然被她咚咚咚锤门，太可怕了。",
+    "audio": "assets/voice/21.mp3"
+  },
+  {
+    "id": "v22",
+    "title": "关于希诺宁",
+    "cat": "关于同伴",
+    "text": "像她这样既不在乎关于我的奇怪谣言，又不会过分热情的人相处起来最轻松不过了。啊，不是——在你面前我也很轻松。我拘谨的本性都不自觉流露了！",
+    "audio": "assets/voice/22.mp3"
+  },
+  {
+    "id": "v23",
+    "title": "关于玛薇卡",
+    "cat": "关于同伴",
+    "text": "玛薇卡这家伙…咳咳，不好意思，火神大人她前些日子突然过来找我说了一大堆话。后来我半夜吃宵夜时才明白她过来炫耀了什么。有一句异邦的古话，想想还挺适合她的。「圣者谦卑，只有谈到自己责任时，会骄傲地加一句『我说句大话…』」。",
+    "audio": "assets/voice/23.mp3"
+  },
+  {
+    "id": "v24",
+    "title": "对神里绫华",
+    "cat": "关于同伴",
+    "text": "…哈，小妹，你转过来给我看看。嘶，这是《奥西兹小姐事件簿》啊，嗨，我还以为是《赫尔洛克》系列的女二号呢。枫丹的衣服在我看来都一样。行了，你继续吧，我没事了。",
+    "audio": "assets/voice/24.mp3"
+  },
+  {
+    "id": "v25",
+    "title": "关于基尼奇",
+    "cat": "关于同伴",
+    "text": "他身边的那个小东西有点烦人。他是你朋友吗？那我想想还有什么别的印象…他本人还是挺可靠的。嗯。",
+    "audio": "assets/voice/25.mp3"
+  },
+  {
+    "id": "v26",
+    "title": "关于伊安珊",
+    "cat": "关于同伴",
+    "text": "好像对她没什么更深了解。不过根据八重堂小说的套路来看，这人能力这么强，个子这么小，是不是遇到紧急情况会有一个两米三的百分之二百出力模式啊？",
+    "audio": "assets/voice/26.mp3"
+  },
+  {
+    "id": "v27",
+    "title": "关于瓦雷莎",
+    "cat": "关于同伴",
+    "text": "带上面具的战士会被认为是「英雄」、「自然」、「神灵」的化身。曾经就有一个大家喜闻乐见的英雄扛着被酒打败的巫婆耀武扬威的故事，还是在半夜足足敲了一百户人家的门。我倒是也不剩什么好名声了，所以没有很在意。嗯，没有。为了她饮食健康，我要给她下连吃十天蘑菇的诅…呃，祝福！",
+    "audio": ""
+  },
+  {
+    "id": "v28",
+    "title": "想要了解茜特菈莉·其一",
+    "cat": "关于自己",
+    "text": "啊？你怎么突然过来和我说这个？是听到了关于我的传闻？唉，对对，我就是萨满里的老妖怪，想信就信吧。我已经放弃解释了。",
+    "audio": "assets/voice/28.mp3"
+  },
+  {
+    "id": "v29",
+    "title": "想要了解茜特菈莉·其二",
+    "cat": "关于自己",
+    "text": "你还是想听我解释吗？唉。「烟谜主」有一个秘而不宣的传统：为了敦促后辈进步，老师会故意算计徒弟，让他们和师叔们结下梁子。为了不挨长辈的揍，后辈就必须拼命努力反超长辈。如今「烟谜主」大半都是我朋友的谱系。他们所有人都喜欢找我来当这个坏人巫婆。怎么办呢？我根本没想为难后生，可这么多年没有一个人能赢过我！唉！于是关于我多恐怖、脾气多差的谣言就根深蒂固了。",
+    "audio": "assets/voice/29.mp3"
+  },
+  {
+    "id": "v30",
+    "title": "想要了解茜特菈莉·其三",
+    "cat": "关于自己",
+    "text": "没错。我在人前的状态是装出来的，这才是我本来的性格。这也很好理解吧，所有人都期待着你说话带着口音和过时表达的时候，你说出了优雅、字正腔圆的标准口音，对面也会愣住的。你说的没错，这就是一种不自知的愚蠢。但是这种愚蠢很难从习性上摒弃，你看，我一开始还以为你也和其他人一样呢，嘿嘿。",
+    "audio": "assets/voice/30.mp3"
+  },
+  {
+    "id": "v31",
+    "title": "想要了解茜特菈莉·其四",
+    "cat": "关于自己",
+    "text": "你想知道「烟谜主」的后辈是怎么被他们师父算计，和我结下梁子的吗？最传统的做法就是师父骗徒弟自己被骗了，要去骗子家门口涂鸦。一般徒弟听了就会义愤填膺，捋起袖子就涂。真的很过分欸，对吧？不过最近大家都知道我家在哪里了，所以这招不怎么能见到了。",
+    "audio": "assets/voice/31.mp3"
+  },
+  {
+    "id": "v32",
+    "title": "想要了解茜特菈莉·其五",
+    "cat": "关于自己",
+    "text": "这些龙遗迹研究协会送回来的酒瓶…啊，这，这是，对，是欧洛伦他喝完了随地乱扔的，和我没关系。对吧，欧洛伦，快出来认错！我酒量还不错，不会轻易喝醉的，就算醉了也不会乱扔垃圾。何况协会说是野外找到的在野外也没有给别人添麻烦而且这也不是我丢的…啊，解释不清楚了！请你相信我！",
+    "audio": "assets/voice/32.mp3"
+  },
+  {
+    "id": "v33",
+    "title": "茜特菈莉的爱好",
+    "cat": "关于自己",
+    "text": "我的生命太过无意义，只剩下喝酒的迷醉、看小说的妄想和睡觉的昏沉了。",
+    "audio": "assets/voice/33.mp3"
+  },
+  {
+    "id": "v34",
+    "title": "茜特菈莉的烦恼",
+    "cat": "关于自己",
+    "text": "这你还看不出来吗？看起来什么都不在乎只是我的保护色，其实我什么都很在乎。",
+    "audio": "assets/voice/34.mp3"
+  },
+  {
+    "id": "v35",
+    "title": "喜欢的食物",
+    "cat": "兴趣",
+    "text": "我喜欢五成熟的肉，比较接近祭祀品本来的味道。然后就是吃起来简单，可以一只手拿着另一只手翻小说的东西。再然后就是，你推荐的我都喜欢！",
+    "audio": "assets/voice/35.mp3"
+  },
+  {
+    "id": "v36",
+    "title": "讨厌的食物",
+    "cat": "兴趣",
+    "text": "就是…稍微有些不理解酸味的食物。饿了就吃东西，困了就睡觉，渴了就喝水。既然需要酸味开胃，那不就是不饿不需要吃东西吗？",
+    "audio": "assets/voice/36.mp3"
+  },
+  {
+    "id": "v37",
+    "title": "收到赠礼·其一",
+    "cat": "成长",
+    "text": "呜啊，太好吃了。「烟谜主」附近的吃食我都尝过了，全都没你做的好吃。真的真的。",
+    "audio": "assets/voice/37.mp3"
+  },
+  {
+    "id": "v38",
+    "title": "收到赠礼·其二",
+    "cat": "成长",
+    "text": "平常吃这种东西不多…不不不，不是说不好吃的意思！就是…现在感觉吃出来了另一番风味。是夸奖，真的是夸奖！",
+    "audio": "assets/voice/38.mp3"
+  },
+  {
+    "id": "v39",
+    "title": "收到赠礼·其三",
+    "cat": "成长",
+    "text": "怎、怎么会不好吃呢。啊哈哈哈…",
+    "audio": "assets/voice/39.mp3"
+  },
+  {
+    "id": "v40",
+    "title": "生日",
+    "cat": "成长",
+    "text": "生日快乐！我也不知道有什么可以送你的，你的前途上灾星恶曜不显，爱情、功业、武勋的运势也很通畅。米克特兰式的祝福对你效果甚微。之前本想送你我传教用的《菲谢尔皇女夜谭》，但是看到你好像有很多八重堂藏书，我都羡慕…这可为难了，送你什么好呢？",
+    "audio": "assets/voice/40.mp3"
+  },
+  {
+    "id": "v41",
+    "title": "突破的感受·起",
+    "cat": "成长",
+    "text": "不像是提瓦特外面世界的占卜技术，我——至少我这一系不依靠天，反而更依靠大地。天上虚假的凶星恶曜显露之时，我就依靠迷烟、大地之灵和动物骨头将其绑缚。",
+    "audio": "assets/voice/41.mp3"
+  },
+  {
+    "id": "v42",
+    "title": "突破的感受·承",
+    "cat": "成长",
+    "text": "天上对人间命运的操控如同木偶提线，这些恶曜本身并没有自我意志。但是这些力量被封进布偶体内之后，凭着小动物骨头附着的念头，它们呈现出了意识。我把这些玩意…咳…小家伙叫做「星魔」，可以说是凶星恶曜的化现吧。",
+    "audio": "assets/voice/42.mp3"
+  },
+  {
+    "id": "v43",
+    "title": "突破的感受·转",
+    "cat": "成长",
+    "text": "每个布偶里都有小动物的骨头，仔细想想确实也有点瘆人吧。用这样的秘术，被其他人所恐惧，可能有十分之一的责任确实在我。但是这都是我游历野外时收捡的，我可没有伤害小动物！你可不能误会我！",
+    "audio": "assets/voice/43.mp3"
+  },
+  {
+    "id": "v44",
+    "title": "突破的感受·合",
+    "cat": "成长",
+    "text": "从今以后，我会一直与你同行。直到所有星辰消隐，直到所有的火熄灭，直到迷烟散尽。",
+    "audio": "assets/voice/44.mp3"
+  },
+  {
+    "id": "v45",
+    "title": "元素战技·其一",
+    "cat": "战斗",
+    "text": "出来干活！",
+    "audio": "assets/voice/45.mp3"
+  },
+  {
+    "id": "v46",
+    "title": "元素战技·其二",
+    "cat": "战斗",
+    "text": "履行盟约吧，星魔们。",
+    "audio": "assets/voice/46.mp3"
+  },
+  {
+    "id": "v47",
+    "title": "元素战技·其三",
+    "cat": "战斗",
+    "text": "不必留情。",
+    "audio": "assets/voice/47.mp3"
+  },
+  {
+    "id": "v48",
+    "title": "元素战技·其四",
+    "cat": "战斗",
+    "text": "小心…小心地…",
+    "audio": "assets/voice/48.mp3"
+  },
+  {
+    "id": "v49",
+    "title": "元素战技·其五",
+    "cat": "战斗",
+    "text": "不会手抖的。",
+    "audio": "assets/voice/49.mp3"
+  },
+  {
+    "id": "v50",
+    "title": "元素战技·其六",
+    "cat": "战斗",
+    "text": "好的。",
+    "audio": "assets/voice/50.mp3"
+  },
+  {
+    "id": "v51",
+    "title": "元素爆发·其一",
+    "cat": "战斗",
+    "text": "灭口交给你们俩了！",
+    "audio": "assets/voice/51.mp3"
+  },
+  {
+    "id": "v52",
+    "title": "元素爆发·其二",
+    "cat": "战斗",
+    "text": "茜特菈琳、伊兹帕帕，给我上！",
+    "audio": "assets/voice/52.mp3"
+  },
+  {
+    "id": "v53",
+    "title": "元素爆发·其三",
+    "cat": "战斗",
+    "text": "让你见识见识恶曜伤人！",
+    "audio": "assets/voice/53.mp3"
+  },
+  {
+    "id": "v54",
+    "title": "打开宝箱·其一",
+    "cat": "战斗",
+    "text": "挺好的，收下吧。",
+    "audio": "assets/voice/54.mp3"
+  },
+  {
+    "id": "v55",
+    "title": "打开宝箱·其二",
+    "cat": "战斗",
+    "text": "先收下，答谢诸星的祈祷我替你做。",
+    "audio": "assets/voice/55.mp3"
+  },
+  {
+    "id": "v56",
+    "title": "打开宝箱·其三",
+    "cat": "战斗",
+    "text": "两只手都抱不下的话我来帮你。",
+    "audio": "assets/voice/56.mp3"
+  },
+  {
+    "id": "v57",
+    "title": "生命值低·其一",
+    "cat": "战斗",
+    "text": "不该出门的…",
+    "audio": "assets/voice/57.mp3"
+  },
+  {
+    "id": "v58",
+    "title": "生命值低·其二",
+    "cat": "战斗",
+    "text": "唉，想回家啊。",
+    "audio": "assets/voice/58.mp3"
+  },
+  {
+    "id": "v59",
+    "title": "生命值低·其三",
+    "cat": "战斗",
+    "text": "不能…在你面前…",
+    "audio": "assets/voice/59.mp3"
+  },
+  {
+    "id": "v60",
+    "title": "同伴生命值低·其一",
+    "cat": "战斗",
+    "text": "…不许死！",
+    "audio": "assets/voice/60.mp3"
+  },
+  {
+    "id": "v61",
+    "title": "同伴生命值低·其二",
+    "cat": "战斗",
+    "text": "给奶奶我小心点。",
+    "audio": "assets/voice/61.mp3"
+  },
+  {
+    "id": "v62",
+    "title": "倒下·其一",
+    "cat": "战斗",
+    "text": "天上的诸曜啊…",
+    "audio": "assets/voice/62.mp3"
+  },
+  {
+    "id": "v63",
+    "title": "倒下·其二",
+    "cat": "战斗",
+    "text": "大地的迷烟啊…",
+    "audio": "assets/voice/63.mp3"
+  },
+  {
+    "id": "v64",
+    "title": "倒下·其三",
+    "cat": "战斗",
+    "text": "对不起…",
+    "audio": "assets/voice/64.mp3"
+  },
+  {
+    "id": "v65",
+    "title": "重受击·其一",
+    "cat": "战斗",
+    "text": "好胆子！",
+    "audio": "assets/voice/65.mp3"
+  },
+  {
+    "id": "v66",
+    "title": "重受击·其二",
+    "cat": "战斗",
+    "text": "疼疼！",
+    "audio": "assets/voice/66.mp3"
+  },
+  {
+    "id": "v67",
+    "title": "加入队伍·其一",
+    "cat": "战斗",
+    "text": "我可没迟到…",
+    "audio": "assets/voice/67.mp3"
+  },
+  {
+    "id": "v68",
+    "title": "加入队伍·其二",
+    "cat": "战斗",
+    "text": "哈？干什——啊，没事的，准备好了！",
+    "audio": "assets/voice/68.mp3"
+  },
+  {
+    "id": "v69",
+    "title": "加入队伍·其三",
+    "cat": "战斗",
+    "text": "那我肯定帮忙呀。",
+    "audio": "assets/voice/69.mp3"
+  }
+];
+
+/* --- 图册：整页翻动的全屏画廊，每项一页 --- */
+var GALLERY = [
+  {
+    "src": "assets/img/g01.webp",
+    "no": "01",
+    "title": "花影与白裙",
+    "alt": "茜特菈莉身穿白裙坐在粉色花丛中"
+  },
+  {
+    "src": "assets/img/g02.webp",
+    "no": "02",
+    "title": "午后的小说时光",
+    "alt": "茜特菈莉窝在沙发里看轻小说，周围堆满玩偶"
+  },
+  {
+    "src": "assets/img/g03.webp",
+    "no": "03",
+    "title": "樱色书页",
+    "alt": "樱花树下捧着书页的茜特菈莉"
+  },
+  {
+    "src": "assets/img/g04.webp",
+    "no": "04",
+    "title": "晨光里的床榻",
+    "alt": "晨光中坐在床上的茜特菈莉与星魔玩偶"
+  },
+  {
+    "src": "assets/img/g05.webp",
+    "no": "05",
+    "title": "「老酸奶」梗图",
+    "alt": "茜特菈莉代言老酸奶的恶搞海报"
+  },
+  {
+    "src": "assets/img/g06.webp",
+    "no": "06",
+    "title": "认真的一拳",
+    "alt": "茜特菈莉挥拳的动态特写"
+  },
+  {
+    "src": "assets/img/g07.webp",
+    "no": "07",
+    "title": "举杯与鲨鱼抱枕",
+    "alt": "茜特菈莉举着酒杯，手拖鲨鱼形状抱枕"
+  },
+  {
+    "src": "assets/img/g08.webp",
+    "no": "08",
+    "title": "眼瞳特写",
+    "alt": "茜特菈莉紫色眼瞳的近距离特写"
+  },
+  {
+    "src": "assets/img/g09.webp",
+    "no": "09",
+    "title": "白裙与星光",
+    "alt": "白色裙装的茜特菈莉在粉紫色光点中眨眼"
+  },
+  {
+    "src": "assets/img/g10.webp",
+    "no": "10",
+    "title": "奶奶比个耶",
+    "alt": "茜特菈莉双手比耶的全身立绘"
+  }
+];
+
+/* =====================================================================
+   2. 页面逻辑 —— 以下一般无需修改
+   ===================================================================== */
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  };
+  var setText = function (sel, val) {
+    var el = $(sel); if (!el) return;
+    var s = val == null ? '' : String(val);
+    if (!s) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false; el.textContent = s;
+  };
+  /* 印章文字：每行 2 字自动换行（可用 \n 手动换行） */
+  var sealInner = function (text) {
+    return String(text || '').split(/\n/).map(function (seg) {
+      var chars = seg.replace(/\s+/g, '').split(''), out = '', i;
+      for (i = 0; i < chars.length; i += 2) out += '<span>' + esc(chars.slice(i, i + 2).join('')) + '</span>';
+      return out;
+    }).join('');
+  };
+
+  /* 让浏览器地址栏颜色跟随主题底色 */
+  try {
+    var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    if (bg) $('#themeColor').setAttribute('content', bg);
+  } catch (e) {}
+
+  /* ---------- 封面 ---------- */
+  (function () {
+    var hero = $('#top'), img = $('#heroImg');
+    setText('#heroEyebrow', CHAR.eyebrow);
+    var nameEl = $('#heroName');
+    nameEl.textContent = CHAR.name || '角色名';
+    setText('#heroAlias', CHAR.alias);
+    setText('#heroEn', CHAR.en);
+    setText('#heroQuote', CHAR.quote);
+    img.alt = CHAR.name ? CHAR.name + ' 立绘' : '';
+    img.style.objectPosition = CHAR.coverPos || '50% 20%';
+    var blank = function () { img.hidden = true; hero.classList.add('hero--blank'); };
+    if (CHAR.cover) { img.hidden = false; img.onerror = blank; img.src = CHAR.cover; } else { blank(); }
+    document.title = CHAR.pageTitle || [CHAR.name || '角色名', CHAR.alias || ''].filter(Boolean).join(' · ');
+    var md = $('#metaDesc');
+    if (md && CHAR.desc) md.setAttribute('content', CHAR.desc);
+  })();
+
+  /* ---------- 飘落花瓣 ---------- */
+  (function () {
+    if (CHAR.petals === false) return;
+    var box = $('.petals'); if (!box) return;
+    var html = '';
+    for (var i = 0; i < 9; i++) {
+      var left = 6 + i * 10.5 + (i % 3) * 2;
+      var dur = 11 + (i % 4) * 2.6;
+      var delay = -(i * 1.9);
+      var sc = 0.7 + (i % 3) * 0.3;
+      html += '<i style="left:' + left + '%;animation-duration:' + dur + 's;animation-delay:' + delay + 's;transform:scale(' + sc + ')"></i>';
+    }
+    box.innerHTML = html;
+  })();
+
+  /* ---------- 翻页组件 ---------- */
+  function Deck(root, opts) {
+    this.root = root;
+    this.track = $('.deck__track', root);
+    this.viewport = $('.deck__viewport', root);
+    this.dots = $('.deck__dots', root);
+    this.count = $('.deck__count', root);
+    this.bar = $('.deck__bar i', root);
+    this.opts = opts || {};
+    this.i = 0;
+    var self = this;
+    $$('[data-dir]', root).forEach(function (b) {
+      b.addEventListener('click', function () { self.go(self.i + Number(b.getAttribute('data-dir'))); });
+    });
+    this.bindSwipe();
+    this.bindKeys();
+    window.addEventListener('resize', function () { self.render(); });
+  }
+  Deck.prototype.setSlides = function (htmlList) {
+    this.n = htmlList.length;
+    this.track.innerHTML = htmlList.map(function (h) { return '<div class="deck__slide">' + h + '</div>'; }).join('');
+    this.i = 0;
+    if (this.dots) {
+      this.dots.innerHTML = htmlList.map(function (_, k) {
+        return '<button aria-label="第 ' + (k + 1) + ' 项" data-k="' + k + '"></button>';
+      }).join('');
+      var self = this;
+      $$('button', this.dots).forEach(function (b) {
+        b.addEventListener('click', function () { self.go(Number(b.getAttribute('data-k'))); });
+      });
+    }
+    this.render();
+  };
+  Deck.prototype.go = function (n) {
+    if (!this.n) return;
+    var t = (n + this.n) % this.n;
+    if (t === this.i) return;
+    this.i = t;
+    this.render();
+    if (this.opts.onChange) this.opts.onChange(this.i);
+  };
+  Deck.prototype.render = function () {
+    this.track.style.transform = 'translateX(' + (-this.i * 100) + '%)';
+    var slide = this.track.children[this.i];
+    if (slide && this.viewport) this.viewport.style.height = slide.offsetHeight + 'px';
+    if (this.count) this.count.textContent = (this.i + 1) + ' / ' + this.n;
+    if (this.bar) this.bar.style.width = ((this.i + 1) / this.n * 100) + '%';
+    if (this.dots) {
+      $$('button', this.dots).forEach(function (b, k) { b.setAttribute('aria-current', k === this.i ? 'true' : 'false'); }, this);
+    }
+    if (this.opts.onRender) this.opts.onRender(this.i);
+  };
+  Deck.prototype.bindSwipe = function () {
+    var vp = $('.deck__viewport', this.root), self = this, x0 = 0, y0 = 0, lock = null, on = false;
+    vp.addEventListener('touchstart', function (e) {
+      var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; lock = null; on = true;
+    }, { passive: true });
+    vp.addEventListener('touchmove', function (e) {
+      if (!on) return;
+      var t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (lock === null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (lock === 'x' && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    vp.addEventListener('touchend', function (e) {
+      if (!on) return; on = false;
+      if (lock !== 'x') return;
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 44) self.go(self.i + (dx < 0 ? 1 : -1));
+    });
+  };
+  Deck.prototype.bindKeys = function () {
+    var self = this;
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      var lb = document.getElementById('lb');
+      if (lb && !lb.hidden) return;
+      var a = document.activeElement, tag = a && a.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      var r = self.root.getBoundingClientRect();
+      if (r.bottom < 80 || r.top > window.innerHeight - 80) return;
+      e.preventDefault();
+      self.go(self.i + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+  };
+
+  /* ---------- 故事 ---------- */
+  (function () {
+    var list = Array.isArray(STORIES) ? STORIES : [];
+    var sec = $('#story');
+    if (!list.length) { sec.hidden = true; return; }
+    sec.hidden = false;
+    var S = (CHAR.sections && CHAR.sections.story) || {};
+    setText('#storyKicker', S.kicker);
+    setText('#storyTitle', S.title || '故事');
+    setText('#storySub', S.sub);
+
+    var deck = new Deck($('[data-deck="story"]'));
+    var seal = CHAR.seal ? '<div class="pcard__seal">' + sealInner(CHAR.seal) + '</div>' : '';
+    var total = list.length;
+    deck.setSlides(list.map(function (s, i) {
+      s = s || {};
+      var paras = Array.isArray(s.body) ? s.body : String(s.body || '').split(/\n+/);
+      var body = paras.map(function (p) { return String(p).trim(); }).filter(Boolean).map(function (p) {
+        var cls = /^「/.test(p) ? ' class="say"' : '';
+        return '<p' + cls + '>' + esc(p) + '</p>';
+      }).join('');
+      var fig = s.img ? '<figure class="pcard__fig"><img src="' + esc(s.img) + '" alt="" loading="lazy" onerror="this.parentElement.remove()"></figure>' : '';
+      return '<article class="pcard">' + seal +
+        '<header class="pcard__head"><span class="pcard__no">' + esc(s.no || String(i + 1)) + '</span>' +
+        '<h3 class="pcard__title">' + esc(s.title || '') + '</h3>' +
+        (s.meta ? '<span class="pcard__meta">' + esc(s.meta) + '</span>' : '') + '</header>' +
+        (s.quote ? '<blockquote class="pcard__quote">' + esc(s.quote) + '</blockquote>' : '') +
+        fig +
+        '<div class="pcard__body">' + body + '</div>' +
+        '<div class="pcard__foot"><span>左右滑动翻页</span><span>' + esc(s.tag || ((i + 1) + ' / ' + total)) + '</span></div>' +
+        '</article>';
+    }));
+
+    function syncMore(card) {
+      var b = $('.pcard__body', card); if (!b) return;
+      card.classList.toggle('has-more', b.scrollHeight - b.clientHeight - b.scrollTop > 12);
+    }
+    $$('.pcard', deck.root).forEach(function (c) {
+      var b = $('.pcard__body', c); if (!b) return;
+      b.addEventListener('scroll', function () { syncMore(c); }, { passive: true });
+      syncMore(c);
+    });
+    deck.opts.onRender = function () { $$('.pcard', deck.root).forEach(syncMore); };
+    deck.render();
+    window.addEventListener('resize', function () { $$('.pcard', deck.root).forEach(syncMore); });
+  })();
+
+  /* ---------- 横幅 ---------- */
+  function renderBand(el, cfg) {
+    if (!cfg || (!cfg.quote && !cfg.img)) { el.hidden = true; return; }
+    el.hidden = false;
+    var html = '';
+    if (cfg.img) html += '<img src="' + esc(cfg.img) + '" alt="" loading="lazy" onerror="this.classList.add(\'is-missing\');this.parentElement.classList.add(\'band--blank\')">';
+    html += '<div class="band__scrim"></div>' +
+      '<blockquote class="band__q">' + esc(cfg.quote || '') + (cfg.note ? '<small>' + esc(cfg.note) + '</small>' : '') + '</blockquote>';
+    el.innerHTML = html;
+  }
+  /* ---------- 台词 ---------- */
+  (function () {
+    var raw = Array.isArray(VOICES) ? VOICES : [];
+    var sec = $('#voice');
+    if (!raw.length) { sec.hidden = true; return; }
+    sec.hidden = false;
+    var S = (CHAR.sections && CHAR.sections.voice) || {};
+    setText('#voiceKicker', S.kicker);
+    setText('#voiceTitle', S.title || '台词');
+    setText('#voiceSub', S.sub ? String(S.sub).replace('{n}', raw.length) : '');
+
+    var items = raw.map(function (v, i) {
+      v = v || {};
+      return {
+        id: v.id || ('v' + (i + 1)),
+        title: v.title || ('第 ' + (i + 1) + ' 句'),
+        cat: v.cat || '未分类',
+        text: v.text || '',
+        audio: v.audio || ''
+      };
+    });
+    var ALL = '全部';
+    var cats = [ALL];
+    items.forEach(function (v) { if (cats.indexOf(v.cat) < 0) cats.push(v.cat); });
+    var curCat = ALL;
+    var list = items.slice();
+    var audio = new Audio(); audio.preload = 'none';
+    var playingIdx = -1;
+    var chipBox = $('#chips');
+    var deck = new Deck($('[data-deck="voice"]'), {
+      onChange: function () { stopAudio(); syncIdx(); },
+      onRender: function () { syncIdx(); }
+    });
+
+    function stopAudio() {
+      try { audio.pause(); } catch (e) {}
+      audio.onerror = null;
+      audio.removeAttribute('src');
+      playingIdx = -1;
+      $$('.vcard.is-playing', deck.root).forEach(function (c) { c.classList.remove('is-playing'); });
+      $$('.vbtn[data-state="playing"]', deck.root).forEach(function (b) { b.setAttribute('data-state', 'idle'); });
+    }
+    audio.addEventListener('ended', stopAudio);
+
+    function bars() {
+      var h = '';
+      for (var i = 0; i < 26; i++) {
+        var hgt = 20 + Math.round(Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6)) * 62);
+        h += '<i style="height:' + hgt + '%;animation-delay:' + (-(i * 0.13) % 0.9).toFixed(2) + 's"></i>';
+      }
+      return '<div class="wave" aria-hidden="true">' + h + '</div>';
+    }
+    function avatarHtml() {
+      var mono = esc((CHAR.name || '角').charAt(0));
+      var img = CHAR.avatar
+        ? '<img class="vcard__avatar vcard__avatar--img" src="' + esc(CHAR.avatar) + '" alt="" loading="lazy" onerror="this.remove()">'
+        : '';
+      return '<span class="vcard__avatar vcard__avatar--ph" aria-hidden="true">' + mono + '</span>' + img;
+    }
+    function slideHtml(v, k, total) {
+      var btn = v.audio
+        ? '<button type="button" class="vbtn" data-k="' + k + '" data-state="idle" aria-label="播放原声"><span class="vbtn__ico"></span></button>'
+        : '<button type="button" class="vbtn" disabled aria-label="未提供原声"><span class="vbtn__ico"></span></button>';
+      return '<article class="vcard">' +
+        '<div class="vcard__top"><span class="vcard__avatar-wrap">' + avatarHtml() + '</span>' +
+        '<div><p class="vcard__cat">' + esc(v.cat) + '</p><h3 class="vcard__title">' + esc(v.title) + '</h3></div></div>' +
+        '<p class="vcard__text"><span>' + esc(v.text) + '</span></p>' +
+        '<div class="vcard__foot">' + btn + bars() + '<span class="vcard__idx">' + (k + 1) + ' / ' + total + '</span></div>' +
+        '</article>';
+    }
+    function syncIdx() {
+      var grid = $('#idxGrid'); if (!grid) return;
+      var v = list[deck.i];
+      $$('button', grid).forEach(function (b) {
+        b.setAttribute('aria-current', v && b.getAttribute('data-id') === v.id ? 'true' : 'false');
+      });
+    }
+    function togglePlay(k) {
+      var v = list[k]; if (!v || !v.audio) return;
+      if (playingIdx === k) { stopAudio(); return; }
+      stopAudio();
+      var card = $$('.vcard', deck.root)[k];
+      var btn = $('.vbtn[data-k="' + k + '"]', deck.root);
+      playingIdx = k;
+      audio.src = v.audio;
+      var fail = function () {
+        if (playingIdx !== k) return;
+        playingIdx = -1;
+        if (btn) { btn.setAttribute('data-state', 'idle'); btn.disabled = true; btn.setAttribute('aria-label', '原声加载失败'); }
+      };
+      var ok = function () {
+        if (playingIdx !== k) return;
+        if (card) card.classList.add('is-playing');
+        if (btn) btn.setAttribute('data-state', 'playing');
+      };
+      audio.onerror = fail;
+      var p = audio.play();
+      if (p && p.then) p.then(ok).catch(fail); else ok();
+    }
+    function buildVoice() {
+      list = curCat === ALL ? items.slice() : items.filter(function (v) { return v.cat === curCat; });
+      deck.setSlides(list.map(function (v, k) { return slideHtml(v, k, list.length); }));
+      $$('.vbtn[data-k]', deck.root).forEach(function (b) {
+        b.addEventListener('click', function () { togglePlay(Number(b.getAttribute('data-k'))); });
+      });
+      syncIdx();
+    }
+
+    /* 分类筛选 */
+    chipBox.innerHTML = cats.map(function (c) {
+      var n = c === ALL ? items.length : items.filter(function (v) { return v.cat === c; }).length;
+      return '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (c === curCat) + '">' + esc(c) + ' ' + n + '</button>';
+    }).join('');
+    $$('.chip', chipBox).forEach(function (b) {
+      b.addEventListener('click', function () {
+        stopAudio();
+        curCat = b.getAttribute('data-cat');
+        $$('.chip', chipBox).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        buildVoice();
+      });
+    });
+
+    /* 台词目录 */
+    var grid = $('#idxGrid');
+    grid.innerHTML = items.map(function (v) {
+      return '<button type="button" data-id="' + esc(v.id) + '"><b>' + esc(v.cat) + '</b>' + esc(v.title) + '</button>';
+    }).join('');
+    $$('button', grid).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-id');
+        if (curCat !== ALL) {
+          curCat = ALL;
+          $$('.chip', chipBox).forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-cat') === ALL ? 'true' : 'false'); });
+          buildVoice();
+        }
+        var k = -1;
+        list.forEach(function (v, i) { if (v.id === id) k = i; });
+        if (k >= 0) deck.go(k);
+        var d = $('#idx'); if (d.open) d.open = false;
+        var r = $('[data-deck="voice"]').getBoundingClientRect();
+        window.scrollTo({ top: window.pageYOffset + r.top - 96, behavior: 'smooth' });
+      });
+    });
+
+    buildVoice();
+  })();
+
+  /* ---------- 横幅（相邻区块隐藏时一并隐藏） ---------- */
+  (function () {
+    var B = CHAR.bands || {};
+    renderBand($('#band1'), $('#story').hidden ? null : B.afterStory);
+    renderBand($('#band2'), $('#voice').hidden ? null : B.afterVoice);
+  })();
+
+  /* ---------- 图册：整页翻动的全屏画廊 ---------- */
+  (function () {
+    var raw = (Array.isArray(GALLERY) ? GALLERY : []).filter(function (g) { return g && g.src; });
+    var sec = $('#gallery');
+    if (!raw.length) { sec.hidden = true; return; }
+    sec.hidden = false;
+    var S = (CHAR.sections && CHAR.sections.gallery) || {};
+    setText('#galKicker', S.kicker);
+    setText('#galTitle', S.title || '图册');
+    var hint = $('#folioHint');
+    if (hint && S.hint) hint.textContent = S.hint;
+
+    var items = raw.map(function (g, i) {
+      return { src: g.src, alt: g.alt || '', no: g.no || String(i + 1).padStart(2, '0'), title: g.title || g.alt || '' };
+    });
+    var n = items.length, cur = 0;
+    var track = $('#folioTrack'), thumbs = $('#folioThumbs');
+    var bgA = $('#folioBgA'), bgB = $('#folioBgB'), bgTop = bgA;
+    var stage = $('#folioStage'), board = $('#board'), boardGrid = $('#boardGrid');
+    var pad = function (x) { return (x < 10 ? '0' : '') + x; };
+
+    track.innerHTML = items.map(function (it, k) {
+      return '<figure class="folio__slide" data-k="' + k + '">' +
+        '<img src="' + esc(it.src) + '" alt="' + esc(it.alt) + '" loading="' + (k < 2 ? 'eager' : 'lazy') + '" decoding="async" draggable="false"></figure>';
+    }).join('');
+    thumbs.innerHTML = items.map(function (it, k) {
+      return '<button type="button" data-k="' + k + '" aria-label="第 ' + (k + 1) + ' 张：' + esc(it.title) + '">' +
+        '<img src="' + esc(it.src) + '" alt="" loading="lazy" decoding="async" draggable="false"></button>';
+    }).join('');
+    boardGrid.innerHTML = items.map(function (it, k) {
+      return '<button type="button" data-k="' + k + '" aria-label="跳到第 ' + (k + 1) + ' 张"><img src="' + esc(it.src) + '" alt="" loading="lazy" decoding="async"><i>No.' + esc(it.no) + '</i></button>';
+    }).join('');
+    $('#folioTotal').textContent = pad(n);
+    $('#boardCount').textContent = n + ' 张';
+    var slides = $$('.folio__slide', track);
+    var thumbBtns = $$('button', thumbs);
+    var boardBtns = $$('button', boardGrid);
+
+    function neighbor(k) {
+      return ((k - cur) % n + n) % n;
+    }
+    function paint() {
+      slides.forEach(function (s, k) {
+        var d = ((k - cur) % n + n) % n;
+        if (d > n / 2) d -= n;
+        s.classList.toggle('is-active', d === 0);
+        s.classList.toggle('is-right', d > 0);
+        s.classList.toggle('is-left', d < 0);
+        s.setAttribute('aria-hidden', d === 0 ? 'false' : 'true');
+      });
+    }
+    function syncChrome() {
+      var it = items[cur];
+      $('#folioCur').textContent = pad(cur + 1);
+      $('#folioNo').textContent = 'No.' + it.no;
+      $('#folioCap').textContent = it.title;
+      thumbBtns.forEach(function (b, k) { b.setAttribute('aria-current', k === cur ? 'true' : 'false'); });
+      boardBtns.forEach(function (b, k) { b.setAttribute('aria-current', k === cur ? 'true' : 'false'); });
+      var tb = thumbBtns[cur];
+      if (tb) thumbs.scrollTo({ left: tb.offsetLeft - thumbs.clientWidth / 2 + tb.offsetWidth / 2, behavior: 'smooth' });
+      var next = bgTop === bgA ? bgB : bgA;
+      next.style.backgroundImage = 'url("' + it.src.replace(/"/g, '%22') + '")';
+      next.classList.add('is-on');
+      bgTop.classList.remove('is-on');
+      bgTop = next;
+      /* 预载相邻两张，翻页不等待 */
+      [cur + 1, cur - 1].forEach(function (k) {
+        var s = slides[(k + n) % n];
+        if (s) { var im = s.querySelector('img'); if (im) im.loading = 'eager'; }
+      });
+    }
+    function go(k) {
+      if (!n) return;
+      var t = (k % n + n) % n;
+      if (t === cur) return;
+      cur = t;
+      paint();
+      syncChrome();
+    }
+    /* 箭头 */
+    $('#folioPrev').addEventListener('click', function () { go(cur - 1); });
+    $('#folioNext').addEventListener('click', function () { go(cur + 1); });
+    /* 缩略图 / 总览跳转 */
+    thumbBtns.forEach(function (b) {
+      b.addEventListener('click', function () { go(Number(b.getAttribute('data-k'))); });
+    });
+    /* 触摸滑动 */
+    (function () {
+      var x0 = 0, y0 = 0, lock = null, on = false;
+      stage.addEventListener('touchstart', function (e) {
+        var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; lock = null; on = true;
+      }, { passive: true });
+      stage.addEventListener('touchmove', function (e) {
+        if (!on) return;
+        var t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+        if (lock === null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (lock === 'x' && e.cancelable) e.preventDefault();
+      }, { passive: false });
+      stage.addEventListener('touchend', function (e) {
+        if (!on) return; on = false;
+        if (lock !== 'x') return;
+        var dx = e.changedTouches[0].clientX - x0;
+        if (Math.abs(dx) > 42) go(cur + (dx < 0 ? 1 : -1));
+      });
+      /* 桌面鼠标拖拽 */
+      var mx = 0, mdown = false;
+      stage.addEventListener('mousedown', function (e) { mx = e.clientX; mdown = true; });
+      window.addEventListener('mouseup', function (e) {
+        if (!mdown) return; mdown = false;
+        var dx = e.clientX - mx;
+        if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1));
+      });
+    })();
+    /* 键盘：画廊位于视口中心时接管左右方向键 */
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (!board.hidden) return;
+      if (!document.body.classList.contains('folio-on')) return;
+      var a = document.activeElement, tag = a && a.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      e.preventDefault();
+      go(cur + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    /* 画廊占满视口时隐藏底部导航，把空间让给缩略图与提示 */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        es.forEach(function (en) { document.body.classList.toggle('folio-on', en.isIntersecting); });
+      }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 }).observe(sec);
+    }
+    /* 总览网格 */
+    function openBoard() {
+      board.hidden = false;
+      document.body.style.overflow = 'hidden';
+      var cb = boardBtns[cur]; if (cb) cb.scrollIntoView({ block: 'nearest' });
+    }
+    function closeBoard() {
+      board.hidden = true;
+      document.body.style.overflow = '';
+    }
+    $('#folioBoardBtn').addEventListener('click', openBoard);
+    $('#boardClose').addEventListener('click', closeBoard);
+    boardGrid.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-k]') : null;
+      if (!b) return;
+      var k = Number(b.getAttribute('data-k'));
+      closeBoard();
+      go(k);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !board.hidden) closeBoard();
+    });
+
+    paint();
+    syncChrome();
+    /* 首次展示时把背景淡入 */
+    setTimeout(function () { if (bgTop) bgTop.classList.add('is-on'); }, 60);
+  })();
+
+  /* ---------- 页脚 ---------- */
+  (function () {
+    var F = CHAR.footer || {};
+    setText('.foot__mark', F.mark);
+    var fseal = $('.foot__seal');
+    if (fseal) {
+      if (F.seal) { fseal.hidden = false; fseal.innerHTML = sealInner(F.seal); }
+      else { fseal.hidden = true; fseal.innerHTML = ''; }
+    }
+    setText('.foot__line', F.quote);
+    setText('.foot__copy', F.copy);
+    var nfc = $('.foot__nfc');
+    if (nfc) {
+      if (typeof F.nfc === 'string' && !F.nfc) nfc.hidden = true;
+      else { var sp = $('span', nfc); if (sp) sp.textContent = F.nfc || 'SCANNED VIA NFC TAG'; }
+    }
+  })();
+
+  /* ---------- 首屏按钮（仅保留指向已显示区块的按钮） ---------- */
+  (function () {
+    var box = $('#heroCta');
+    var items = (Array.isArray(CHAR.cta) ? CHAR.cta : []).filter(function (it) {
+      if (!it || !it.text) return false;
+      var href = it.href || '#';
+      if (href.charAt(0) === '#') { var t = $(href); if (!t || t.hidden) return false; }
+      return true;
+    });
+    if (!items.length) { box.hidden = true; return; }
+    box.innerHTML = items.map(function (it, i) {
+      var href = it.href || '#';
+      var ext = /^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : '';
+      return '<a class="btn' + (i === 0 ? ' btn--solid' : '') + '" href="' + esc(href) + '"' + ext + '>' + esc(it.text) + '</a>';
+    }).join('');
+  })();
+
+  /* ---------- 进场动画 ---------- */
+  (function () {
+    var els = $$('.reveal').filter(function (el) { return !el.hidden; });
+    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.08 });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+
+  /* ---------- 底部导航 + 滚动高亮 ---------- */
+  (function () {
+    var bar = $('#tabbar');
+    var NAV = [['#story', '故事'], ['#voice', '台词'], ['#gallery', '图册']];
+    var nav = NAV.filter(function (n) { var s = $(n[0]); return s && !s.hidden; });
+    if (!nav.length) { bar.hidden = true; document.body.classList.add('no-tab'); return; }
+    bar.hidden = false;
+    bar.innerHTML = nav.map(function (n) { return '<a href="' + n[0] + '">' + n[1] + '</a>'; }).join('');
+    var links = $$('a', bar);
+    var sections = links.map(function (a) { return $(a.getAttribute('href')); });
+    function onScroll() {
+      var y = window.pageYOffset;
+      bar.classList.toggle('is-on', y > window.innerHeight * 0.6);
+      var idx = -1;
+      sections.forEach(function (s, i) {
+        if (!s) return;
+        var r = s.getBoundingClientRect();
+        if (r.top <= window.innerHeight * 0.45) idx = i;
+      });
+      links.forEach(function (a, i) { a.setAttribute('aria-current', i === idx ? 'true' : 'false'); });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+})();
+</script>
+</body>
+</html>
