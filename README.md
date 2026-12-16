@@ -101,6 +101,11 @@ v5/
 
 ## 上线（GitHub Pages）与 NFC 写卡
 
+> **已部署**：<https://yna-554.github.io/citlali/> ｜ 仓库：<https://github.com/Yna-554/citlali>（Public，`main` 分支根目录，含 `.nojekyll`，已强制 HTTPS）。
+> **写入 NFC 的 URL**：`https://yna-554.github.io/citlali/`（末尾斜杠保留）
+
+如需重新部署到其他账号或新仓库，步骤如下：
+
 1. 新建 Public 仓库（英文小写短名），上传 `index.html` 与整个 `assets` 文件夹（保持目录结构）。
 2. Settings → Pages → Deploy from a branch，选 `main`、`/ (root)`，保存。
 3. 等 1–2 分钟得到 `https://<用户名>.github.io/<仓库名>/`（末尾斜杠保留）。
